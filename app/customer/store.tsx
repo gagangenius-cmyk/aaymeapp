@@ -9,6 +9,7 @@ import { ProductImage } from '../../src/ui/ProductImage';
 import { cartCount, cartQty, cartTotal, clearCart, setCartQty, useStoreCart } from '../../src/lib/storeCart';
 import { colors } from '../../src/lib/theme';
 import { Alert } from '../../src/ui/alert';
+import { AdBanners } from '../../src/ui/AdBanners';
 import { NoticeTicker } from '../../src/ui/NoticeTicker';
 import { Body, Button, Card, Chip, Empty, ErrorBox, Field, H2, inr, Loading, Muted, Row, Screen } from '../../src/ui/kit';
 
@@ -53,6 +54,7 @@ export default function CustomerStore() {
         </Card>
 
         {!!s.notice && <NoticeTicker text={s.notice} />}
+        <AdBanners position="store" />
 
         {view.data.offers.map((o: any) => <Card key={o.id}>{!!o.image_url && <Image source={{ uri: mediaUrl(o.image_url)! }} resizeMode="contain" style={{ width: '100%', aspectRatio: 2 }} />}<Body style={{ fontWeight: '800', color: colors.primary }}>{o.title}</Body>{!!o.description && <Muted>{o.description}</Muted>}</Card>)}
 

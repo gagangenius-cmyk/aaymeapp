@@ -18,6 +18,7 @@ export default function AdminMore() {
       <MenuLink icon="card" label="Subscription payments" badge={sp.data?.payments?.length} onPress={go('/console/sub-payments')} />
       <MenuLink icon="pricetags" label="Subscription plans" onPress={go('/console/plans')} />
       <MenuLink icon="ribbon" label="Retailer subscription plans" onPress={go('/console/retailer-plans')} />
+      <MenuLink icon="image" label="Banners & advertising" onPress={go('/console/banners')} />
       <MenuLink icon="checkmark-circle" label="Retailer subscription sales" badge={rss.data?.sales?.length} onPress={go('/console/subscription-sales')} />
       <MenuLink icon="stats-chart" label="Distributor sales & commission" onPress={go('/console/sales-report')} />
       <MenuLink icon="calendar" label="Retailer subscriptions (start & expiry)" onPress={go('/console/retailer-subscriptions')} />

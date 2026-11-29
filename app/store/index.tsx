@@ -11,7 +11,7 @@ import { Body, Button, Card, ErrorBox, H1, H2, inr, Loading, Muted, Row, Screen 
 const TILES: [keyof typeof Ionicons.glyphMap, string, string][] = [
   ['storefront', 'My Store', '/store/settings'], ['cube', 'Products', '/store/products'], ['people', 'Customers', '/store/customers'],
   ['cart', 'Orders', '/store/orders'], ['bicycle', 'Delivery', '/store/orders?delivery=1'], ['wallet', 'Payments', '/store/daybook'],
-  ['stats-chart', 'Reports', '/store/reports'], ['megaphone', 'Offers', '/store/offers'], ['settings', 'Settings', '/store/settings'],
+  ['stats-chart', 'Reports', '/store/reports'], ['megaphone', 'Offers', '/store/offers'], ['image', 'Advertise', '/store/ads'], ['settings', 'Settings', '/store/settings'],
   ['barcode', 'Billing', '/store/pos'], ['book', 'Day book', '/store/daybook'], ['qr-code', 'Store QR', '/store/qr'],
 ];
 

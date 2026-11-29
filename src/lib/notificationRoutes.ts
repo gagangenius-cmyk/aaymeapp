@@ -15,6 +15,8 @@ export function routeForNotification(data: any): string | null {
     case 'my_plan': return '/my-plan';                                 // a retailer: their plan is active
     case 'store_offer': return '/customer/notifications';            // a customer: a new offer from their store
     case 'store_wish': return '/customer/notifications';
+    case 'ad_banner_admin': return '/console/banners';                 // the admin: a paid banner is waiting
+    case 'ad_banner': return '/store/ads';                              // a retailer: their banner was decided
     case 'store_order': return '/store/orders';                        // a retailer: a customer ordered or cancelled
     case 'store_customer': return '/store/customers';                  // a retailer: someone joined the store
     case 'customer_order': return id ? `/customer/order?id=${id}` : '/(customer)/orders';   // a customer: their order moved on

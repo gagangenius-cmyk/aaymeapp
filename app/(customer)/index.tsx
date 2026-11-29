@@ -11,6 +11,7 @@ import { AppText as Text } from '../../src/ui/AppText';
 import { BasketBar } from '../../src/ui/BasketBar';
 import { NotificationBell } from '../../src/ui/NotificationBell';
 import { OfferBanners } from '../../src/ui/OfferBanners';
+import { AdBanners } from '../../src/ui/AdBanners';
 import { NoticeTicker } from '../../src/ui/NoticeTicker';
 import { ProductTile } from '../../src/ui/ProductTile';
 import { StoreCard } from '../../src/ui/StoreCard';
@@ -64,6 +65,7 @@ export default function CustomerHome() {
       )}
 
       {q.isLoading ? <Loading /> : q.error ? <ErrorBox error={q.error} retry={q.refetch} /> : (<>
+        <AdBanners position="home" />
         <OfferBanners banners={d.banners} />
 
         {!!cat.data?.categories.length && (<>

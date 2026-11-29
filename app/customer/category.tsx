@@ -4,6 +4,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useGet } from '../../src/lib/hooks';
 import { colors, radius } from '../../src/lib/theme';
 import { AppText as Text } from '../../src/ui/AppText';
+import { AdBanners } from '../../src/ui/AdBanners';
 import { BasketBar } from '../../src/ui/BasketBar';
 import { ProductGrid } from '../../src/ui/ProductTile';
 import { Chip, Empty, ErrorBox, H2, Loading, Muted, Row, Screen } from '../../src/ui/kit';
@@ -28,6 +29,7 @@ export default function CustomerCategory() {
   return (
     <View style={{ flex: 1 }}>
     <Screen onRefresh={() => r.refetch()} refreshing={r.isRefetching}>
+      <AdBanners position="category" />
       <H2>{params.name || 'All products'}</H2>
       {!!f?.sub_categories.length && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }} style={{ flexGrow: 0 }}>
