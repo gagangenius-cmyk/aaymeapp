@@ -566,5 +566,16 @@ export const HI_MORE: Record<string, string> = {
   'Commission I owe AAYME': 'AAYME को मेरा कमीशन बकाया', 'Charged so far': 'अब तक लगा', 'Paid': 'भुगतान हुआ', 'Being checked': 'जांच हो रही है', 'Credit (after refunds)': 'क्रेडिट (रिफंड के बाद)',
   'Refund': 'रिफंड', 'Amount given back (₹)': 'वापस दी गई राशि (₹)', 'Reason for the refund': 'रिफंड का कारण', 'Refund recorded': 'रिफंड दर्ज हुआ',
   'Rates': 'रेट', 'Dues to check': 'जांचने वाले बकाया', 'Payouts': 'भुगतान', 'Customer owner': 'ग्राहक मालिक', 'Not earned (plan inactive)': 'कमाई नहीं (प्लान बंद)', 'Reversed': 'वापस हुआ',
+  // store photos put up by whoever onboarded the retailer
+  'Store photos': 'स्टोर फ़ोटो', 'Shop & product photos': 'दुकान और प्रोडक्ट फ़ोटो', 'Store photos for retailers': 'रिटेलर के लिए स्टोर फ़ोटो', 'Shop photo': 'दुकान की फ़ोटो',
+  'No shop photo yet. Customers see it at the top of the store.': 'अभी दुकान की फ़ोटो नहीं है। ग्राहक इसे स्टोर में सबसे ऊपर देखते हैं।',
+  'A wide photo of the shop front (16:9) looks best.': 'दुकान के सामने की चौड़ी फ़ोटो (16:9) सबसे अच्छी लगती है।', 'Remove the shop photo?': 'दुकान की फ़ोटो हटाएं?',
+  'Shops you onboarded or look after. Add the shop photo, product photos and banners for them.': 'जिन दुकानों को आपने जोड़ा या जिन्हें आप संभालते हैं। उनके लिए दुकान की फ़ोटो, प्रोडक्ट फ़ोटो और बैनर लगाएं।',
+  'No retailers to show': 'दिखाने के लिए कोई रिटेलर नहीं', 'Shop photo added': 'दुकान की फ़ोटो लगी है', 'No shop photo': 'दुकान की फ़ोटो नहीं',
+  'Search product': 'प्रोडक्ट खोजें', 'Name, brand or category': 'नाम, ब्रांड या कैटेगरी', 'No photo': 'फ़ोटो नहीं', 'Tap to add photos': 'फ़ोटो जोड़ने के लिए टैप करें',
+  'This store has no products yet. The retailer adds products; you can then add their photos here.': 'इस स्टोर में अभी कोई प्रोडक्ट नहीं है। रिटेलर प्रोडक्ट जोड़ता है, फिर आप यहां उनकी फ़ोटो लगा सकते हैं।',
+  'Offer banners': 'ऑफ़र बैनर', 'No offers yet. The retailer creates offers; you can add their banner pictures here.': 'अभी कोई ऑफ़र नहीं। रिटेलर ऑफ़र बनाता है, फिर आप यहां उनके बैनर लगा सकते हैं।',
+  'Advertising banners': 'विज्ञापन बैनर', 'Already sent for approval: the picture cannot change now.': 'मंज़ूरी के लिए भेजा जा चुका है: अब फ़ोटो नहीं बदल सकती।',
+  'A wide picture (2:1), for example 1200 x 600, fills a banner best.': 'चौड़ी फ़ोटो (2:1), जैसे 1200 x 600, बैनर में सबसे अच्छी लगती है।', 'Picture not added': 'फ़ोटो नहीं लगी',
   'Withdrawal requested': 'निकासी का अनुरोध भेजा', 'Sent for checking': 'जांच के लिए भेजा', 'Marked as sent': 'भेजा गया मार्क हुआ', 'Owner changed': 'मालिक बदल गया', 'Removed': 'हटाया गया',
 };

@@ -1,0 +1,86 @@
+import React, { useState } from 'react';
+import { Image } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
+import { useQueryClient } from '@tanstack/react-query';
+import { imageMime, mediaUrl, uploadRaw } from '../src/lib/api';
+import { useGet } from '../src/lib/hooks';
+import { Alert } from '../src/ui/alert';
+import { pickPicture, ShopPhoto } from '../src/ui/ShopPhoto';
+import { StorePhotos } from '../src/ui/StorePhotos';
+import { Body, Button, Card, Chip, Empty, ErrorBox, Field, H1, H2, Loading, Muted, Row, Screen } from '../src/ui/kit';
+
+/**
+ * Pictures for one retailer's store, put up by whoever onboarded them and works with them (distributor, their employee,
+ * or the company employee): the shop photo, product photos, offer banners and paid banner pictures.
+ */
+export default function StorePhotosForRetailer() {
+  const { retailer_id } = useLocalSearchParams<{ retailer_id: string }>();
+  const rid = Number(retailer_id);
+  const key = `/store-helper/${rid}`;
+  const q = useGet<any>(key);
+  const qc = useQueryClient();
+  const [open, setOpen] = useState<number | null>(null);
+  const [find, setFind] = useState('');
+  const [busy, setBusy] = useState<string | null>(null);
+
+  async function banner(kind: 'offers' | 'banners', id: number) {
+    const img = await pickPicture(false, [2, 1]); if (!img) return;
+    setBusy(`${kind}${id}`);
+    try { await uploadRaw(`${key}/${kind}/${id}/image`, img.uri, imageMime(img.mimeType)); qc.invalidateQueries({ queryKey: [key] }); }
+    catch (e: any) { Alert.alert('Picture not added', e.message); } finally { setBusy(null); }
+  }
+
+  if (q.isLoading) return <Screen><Loading /></Screen>;
+  if (q.error) return <Screen><ErrorBox error={q.error} retry={q.refetch} /></Screen>;
+  const { store, products, offers, banners } = q.data;
+  const t = find.trim().toLowerCase();
+  const shown = (products as any[]).filter((p) => !t || `${p.name} ${p.brand ?? ''} ${p.category ?? ''}`.toLowerCase().includes(t));
+  const missing = (products as any[]).filter((p) => !p.images.length).length;
+
+  return (
+    <Screen onRefresh={q.refetch} refreshing={q.isRefetching}>
+      <H1>{store.name}</H1>
+      <Muted>{[store.address, store.pincode].filter(Boolean).join(', ')}{store.code ? ` · Store code ${store.code}` : ''}</Muted>
+      <Card><ShopPhoto url={store.photo_url} path={`${key}/photo`} refreshKey={key} /></Card>
+
+      <H2>{`Products (${products.length})`}</H2>
+      {missing > 0 && <Muted>{`${missing} without a photo (shown first)`}</Muted>}
+      {!products.length ? <Empty text="This store has no products yet. The retailer adds products; you can then add their photos here." /> : (
+        <>
+          <Field label="Search product" value={find} onChangeText={setFind} placeholder="Name, brand or category" />
+          {shown.map((p: any) => (
+            <Card key={p.id} onPress={open === p.id ? undefined : () => setOpen(p.id)}>
+              <Row style={{ justifyContent: 'space-between' }}>
+                <Body style={{ fontWeight: '700', flex: 1 }}>{p.name}</Body>
+                <Chip label={p.images.length ? `${p.images.length} photo${p.images.length === 1 ? '' : 's'}` : 'No photo'} tone={p.images.length ? 'ok' : 'warn'} />
+              </Row>
+              <Muted>{[p.brand, p.category, `₹${p.price}`].filter(Boolean).join(' · ')}</Muted>
+              {open === p.id ? <StorePhotos productId={p.id} images={p.images} base={`${key}/products`} refreshKey={key} />
+                : <Muted>Tap to add photos</Muted>}
+            </Card>
+          ))}
+        </>
+      )}
+
+      <H2>Offer banners</H2>
+      {!offers.length ? <Empty text="No offers yet. The retailer creates offers; you can add their banner pictures here." /> : offers.map((o: any) => (
+        <Card key={o.id}>
+          <Row style={{ justifyContent: 'space-between' }}><Body style={{ fontWeight: '700', flex: 1 }}>{o.title}</Body><Chip label={o.is_active ? 'Showing' : 'Hidden'} tone={o.is_active ? 'ok' : 'danger'} /></Row>
+          {!!o.image_url && <Image source={{ uri: mediaUrl(o.image_url)! }} resizeMode="contain" style={{ width: '100%', aspectRatio: 2 }} />}
+          <Button small variant="ghost" title={o.image_url ? 'Change banner' : 'Add banner picture'} loading={busy === `offers${o.id}`} onPress={() => banner('offers', o.id)} />
+        </Card>
+      ))}
+
+      {!!banners.length && <H2>Advertising banners</H2>}
+      {banners.map((a: any) => (
+        <Card key={a.id}>
+          <Row style={{ justifyContent: 'space-between' }}><Body style={{ fontWeight: '700', flex: 1 }}>{a.title}</Body><Chip label={a.status} /></Row>
+          {!!a.image_url && <Image source={{ uri: mediaUrl(a.image_url)! }} resizeMode="contain" style={{ width: '100%', aspectRatio: 2 }} />}
+          {a.can_change ? <Button small variant="ghost" title={a.image_url ? 'Change banner' : 'Add banner picture'} loading={busy === `banners${a.id}`} onPress={() => banner('banners', a.id)} />
+            : <Muted>Already sent for approval: the picture cannot change now.</Muted>}
+        </Card>
+      ))}
+      <Muted>A wide picture (2:1), for example 1200 x 600, fills a banner best.</Muted>
+    </Screen>
+  );
+}

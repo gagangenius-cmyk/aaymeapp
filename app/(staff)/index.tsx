@@ -12,6 +12,7 @@ export default function StaffDistributors() {
   return (
     <Screen onRefresh={q.refetch} refreshing={q.isRefetching}>
       <H1>My distributors</H1>
+      <Button variant="ghost" title="Store photos for retailers" onPress={() => router.push('/store-helper')} />
       {q.data?.can_create && (
         <Row>
           <Button title="Onboard distributor" onPress={() => router.push('/(staff)/onboard')} />

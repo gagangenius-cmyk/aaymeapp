@@ -32,7 +32,7 @@ export function RetailerList({ createRoute }: { createRoute: string }) {
   return (
     <Screen onRefresh={q.refetch} refreshing={q.isRefetching}>
       <H1>Retailers</H1>
-      <Button title="Add new retailer" onPress={() => router.push(createRoute as any)} />
+      <Row><Button title="Add new retailer" onPress={() => router.push(createRoute as any)} /><Button variant="ghost" title="Store photos" onPress={() => router.push('/store-helper')} /></Row>
       {role === 'distributor' && (
         <Card>
           <Muted>Already on AAYME? Invite them by phone; they must accept before you can supply them.</Muted>

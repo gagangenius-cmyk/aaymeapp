@@ -31,6 +31,7 @@ export default function RetailerManage() {
     <Screen>
       <Card><H2>{name ?? `Retailer #${rid}`}</H2>
         <Button small title="Open khata" onPress={() => router.push({ pathname: '/retailer-ledger', params: { retailer_id: String(rid), name } })} />
+        <Button small variant="ghost" title="Shop & product photos" onPress={() => router.push({ pathname: '/store-photos', params: { retailer_id: String(rid) } })} />
         {isOwner && <Button small variant="ghost" title="Reset shop location" onPress={() => Alert.alert('Reset location?', 'Use this when the pinned location is wrong.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Reset', onPress: () => reset.mutate({}) }])} />}
       </Card>
       {isOwner && (

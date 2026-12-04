@@ -37,6 +37,7 @@ export default function CustomerStore() {
     <View style={{ flex: 1 }}>
       <Screen onRefresh={() => { view.refetch(); products.refetch(); }} refreshing={view.isRefetching}>
         <Card>
+          {!!s.photo_url && <Image source={{ uri: mediaUrl(s.photo_url)! }} resizeMode="cover" accessibilityLabel={`${s.name} shop`} style={{ width: '100%', aspectRatio: 16 / 9, borderRadius: 12 }} />}
           <H2>{s.name}</H2>
           {!!s.description && <Body>{s.description}</Body>}
           {!!s.address && <Muted>{s.address}{s.pincode ? `, ${s.pincode}` : ''}</Muted>}
