@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { imageMime, mediaUrl, uploadRaw } from '../src/lib/api';
 import { useGet } from '../src/lib/hooks';
 import { Alert } from '../src/ui/alert';
-import { pickPicture, ShopPhoto } from '../src/ui/ShopPhoto';
+import { pickPicture, ShopPhotos } from '../src/ui/ShopPhoto';
 import { StorePhotos } from '../src/ui/StorePhotos';
 import { Body, Button, Card, Chip, Empty, ErrorBox, Field, H1, H2, Loading, Muted, Row, Screen } from '../src/ui/kit';
 
@@ -41,7 +41,7 @@ export default function StorePhotosForRetailer() {
     <Screen onRefresh={q.refetch} refreshing={q.isRefetching}>
       <H1>{store.name}</H1>
       <Muted>{[store.address, store.pincode].filter(Boolean).join(', ')}{store.code ? ` · Store code ${store.code}` : ''}</Muted>
-      <Card><ShopPhoto url={store.photo_url} path={`${key}/photo`} refreshKey={key} /></Card>
+      <Card><ShopPhotos photos={store.photos} path={`${key}/photo`} refreshKey={key} /></Card>
 
       <H2>{`Products (${products.length})`}</H2>
       {missing > 0 && <Muted>{`${missing} without a photo (shown first)`}</Muted>}

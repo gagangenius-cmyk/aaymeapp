@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { fieldErrors, useGet, useSend } from '../../src/lib/hooks';
 import { currentPlace, describePlace } from '../../src/lib/place';
 import { Alert } from '../../src/ui/alert';
-import { ShopPhoto } from '../../src/ui/ShopPhoto';
+import { ShopPhotos } from '../../src/ui/ShopPhoto';
 import { Button, Card, Chip, ErrorBox, Field, H2, Loading, Muted, Row, Screen, Toggle } from '../../src/ui/kit';
 
 /** The store's profile and rules: name, address and location, opening hours, delivery, how customers pay, and links. */
@@ -48,7 +48,7 @@ export default function StoreSettings() {
   if (q.error) return <Screen><ErrorBox error={q.error} retry={q.refetch} /></Screen>;
   return (
     <Screen>
-      <Card><ShopPhoto url={q.data?.store?.photo_url} path="/store/me/photo" refreshKey="/store/me" /></Card>
+      <Card><ShopPhotos photos={q.data?.store?.photos} path="/store/me/photo" refreshKey="/store/me" /></Card>
       <Card>
         <H2>Store</H2>
         <Field label="Store name" value={f.name ?? ''} onChangeText={set('name')} autoCapitalize="words" error={errors.name} />

@@ -577,5 +577,9 @@ export const HI_MORE: Record<string, string> = {
   'Offer banners': 'ऑफ़र बैनर', 'No offers yet. The retailer creates offers; you can add their banner pictures here.': 'अभी कोई ऑफ़र नहीं। रिटेलर ऑफ़र बनाता है, फिर आप यहां उनके बैनर लगा सकते हैं।',
   'Advertising banners': 'विज्ञापन बैनर', 'Already sent for approval: the picture cannot change now.': 'मंज़ूरी के लिए भेजा जा चुका है: अब फ़ोटो नहीं बदल सकती।',
   'A wide picture (2:1), for example 1200 x 600, fills a banner best.': 'चौड़ी फ़ोटो (2:1), जैसे 1200 x 600, बैनर में सबसे अच्छी लगती है।', 'Picture not added': 'फ़ोटो नहीं लगी',
+  'Shop photos': 'दुकान की फ़ोटो', 'No delivery from this store': 'यह दुकान डिलीवरी नहीं करती', 'Make cover': 'कवर बनाएं',
+  'No shop photo yet. Customers see these at the top of the store.': 'अभी दुकान की फ़ोटो नहीं है। ग्राहक इन्हें स्टोर में सबसे ऊपर देखते हैं।',
+  'Add the shop front and the inside. Tap a photo to make it the cover or delete it.': 'दुकान के सामने और अंदर की फ़ोटो लगाएं। कवर बनाने या हटाने के लिए फ़ोटो पर टैप करें।',
+  'Share Now': 'अभी शेयर करें', 'Order from this shop on AAYME': 'AAYME पर इस दुकान से ऑर्डर करें', 'Free above': 'इससे ऊपर फ़्री', 'Minimum order': 'न्यूनतम ऑर्डर',
   'Withdrawal requested': 'निकासी का अनुरोध भेजा', 'Sent for checking': 'जांच के लिए भेजा', 'Marked as sent': 'भेजा गया मार्क हुआ', 'Owner changed': 'मालिक बदल गया', 'Removed': 'हटाया गया',
 };
