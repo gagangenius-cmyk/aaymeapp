@@ -13,6 +13,7 @@ const TILES: [keyof typeof Ionicons.glyphMap, string, string][] = [
   ['cart', 'Orders', '/store/orders'], ['bicycle', 'Delivery', '/store/orders?delivery=1'], ['wallet', 'Payments', '/store/daybook'],
   ['stats-chart', 'Reports', '/store/reports'], ['megaphone', 'Offers', '/store/offers'], ['image', 'Advertise', '/store/ads'], ['settings', 'Settings', '/store/settings'],
   ['barcode', 'Billing', '/store/pos'], ['book', 'Day book', '/store/daybook'], ['qr-code', 'Store QR', '/store/qr'],
+  ['git-network', 'Network Income', '/store/network'],
 ];
 
 /** The retailer's online store: the business at a glance, and everything needed to run it. */

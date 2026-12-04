@@ -23,6 +23,7 @@ export default function AdminMore() {
       <MenuLink icon="stats-chart" label="Distributor sales & commission" onPress={go('/console/sales-report')} />
       <MenuLink icon="calendar" label="Retailer subscriptions (start & expiry)" onPress={go('/console/retailer-subscriptions')} />
       <MenuLink icon="cash" label="Commission & settlements" onPress={go('/console/commission')} />
+      <MenuLink icon="git-network" label="Customer network commission" onPress={go('/console/network')} />
       <MenuLink icon="git-compare" label="Reconciliation" onPress={go('/console/reconciliation')} />
       <MenuLink icon="settings" label="Company UPI & payout rules" onPress={go('/console/settings')} />
       <H2>People & catalog</H2>

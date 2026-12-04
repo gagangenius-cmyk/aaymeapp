@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Application from 'expo-application';
-import { Link } from 'expo-router';
+import { Link, useLocalSearchParams } from 'expo-router';
 import { api } from '../../src/lib/api';
 import { useAuth } from '../../src/lib/auth';
 import { fieldErrors } from '../../src/lib/hooks';
@@ -31,7 +31,12 @@ export default function CustomerRegister() {
   const [busy, setBusy] = useState(false);
   const set = (k: string) => (v: string) => setF((s) => ({ ...s, [k]: v }));
 
-  useEffect(() => { installedFromStore().then(setStoreCode); }, []);
+  // on the website, a store's page links here as ?store=CODE; in the Android app the Play Store install referrer carries it
+  const params = useLocalSearchParams<{ store?: string }>();
+  useEffect(() => {
+    const fromLink = /^[A-Za-z0-9]{4,12}$/.test(String(params.store ?? '')) ? String(params.store).toUpperCase() : null;
+    if (fromLink) setStoreCode(fromLink); else installedFromStore().then(setStoreCode);
+  }, [params.store]);
   async function locate() {
     const p = await currentPlace();
     if (!p) return Alert.alert('Location', 'Allow location access so we can show the stores near you. You can also type your address.');
