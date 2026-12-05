@@ -77,5 +77,10 @@
     "testPathIgnorePatterns": [
       "/node_modules/"
     ]
+  },
+  "overrides": {
+    "engine.io-client": {
+      "ws": "^8.23.1"
+    }
   }
 }
