@@ -582,4 +582,18 @@ export const HI_MORE: Record<string, string> = {
   'Add the shop front and the inside. Tap a photo to make it the cover or delete it.': 'दुकान के सामने और अंदर की फ़ोटो लगाएं। कवर बनाने या हटाने के लिए फ़ोटो पर टैप करें।',
   'Share Now': 'अभी शेयर करें', 'Order from this shop on AAYME': 'AAYME पर इस दुकान से ऑर्डर करें', 'Free above': 'इससे ऊपर फ़्री', 'Minimum order': 'न्यूनतम ऑर्डर',
   'Withdrawal requested': 'निकासी का अनुरोध भेजा', 'Sent for checking': 'जांच के लिए भेजा', 'Marked as sent': 'भेजा गया मार्क हुआ', 'Owner changed': 'मालिक बदल गया', 'Removed': 'हटाया गया',
+  // forgot password, customer logins from the store, shop photo after adding a retailer
+  'Forgot password': 'पासवर्ड भूल गए', 'Forgot password?': 'पासवर्ड भूल गए?', 'Mobile number or email': 'मोबाइल नंबर या ईमेल', '10-digit mobile or you@example.com': '10 अंकों का मोबाइल या you@example.com',
+  'New password (8+ characters)': 'नया पासवर्ड (8+ अक्षर)', 'Confirm new password': 'नया पासवर्ड दोबारा लिखें', 'Set new password & sign in': 'नया पासवर्ड सेट करें और साइन इन करें', 'Send the code again': 'कोड दोबारा भेजें',
+  'Email me a code': 'मुझे ईमेल पर कोड भेजें', 'Back to sign in': 'साइन इन पर वापस जाएं',
+  'Enter your mobile number or email. We email a code to the address on your account.': 'अपना मोबाइल नंबर या ईमेल लिखें। हम आपके अकाउंट वाले ईमेल पर एक कोड भेजेंगे।',
+  'No email on your account? If a store made your login, ask them to set a new password for you. Otherwise contact AAYME support.': 'अकाउंट में ईमेल नहीं है? अगर किसी दुकान ने आपका लॉगिन बनाया है, तो उनसे नया पासवर्ड सेट करने को कहें। नहीं तो AAYME सपोर्ट से संपर्क करें।',
+  'Email (optional, needed to reset a forgotten password)': 'ईमेल (वैकल्पिक, भूला पासवर्ड बदलने के लिए ज़रूरी)',
+  'App password (optional, 8+ characters)': 'ऐप पासवर्ड (वैकल्पिक, 8+ अक्षर)', 'Set one to give them an app login': 'ऐप लॉगिन देने के लिए पासवर्ड रखें',
+  'With a password, the customer can sign in to the AAYME app with this mobile number and password.': 'पासवर्ड रखने पर ग्राहक इस मोबाइल नंबर और पासवर्ड से AAYME ऐप में साइन इन कर सकता है।',
+  'Customer signs in with mobile + this password': 'ग्राहक मोबाइल + इस पासवर्ड से साइन इन करेगा', 'Password for the customer (8+ characters)': 'ग्राहक के लिए पासवर्ड (8+ अक्षर)',
+  'Create login': 'लॉगिन बनाएं', 'Set password': 'पासवर्ड सेट करें', 'Login ready': 'लॉगिन तैयार है', 'Customer added with login': 'ग्राहक लॉगिन के साथ जोड़ा गया',
+  'Retailer created': 'रिटेलर बन गया', 'Create retailer & add shop photo': 'रिटेलर बनाएं और दुकान की फ़ोटो जोड़ें',
+  'Add the shop photo now: take it with the camera or choose from the gallery. The first photo is the cover customers see.': 'अब दुकान की फ़ोटो जोड़ें: कैमरे से खींचें या गैलरी से चुनें। पहली फ़ोटो कवर है जो ग्राहक देखते हैं।',
+  'Next you can add the shop photo (front, inside, counter). Customers see it at the top of this store in their app.': 'इसके बाद आप दुकान की फ़ोटो (सामने, अंदर, काउंटर) जोड़ सकते हैं। ग्राहक इसे अपने ऐप में इस स्टोर के सबसे ऊपर देखते हैं।',
 };
