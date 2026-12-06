@@ -14,7 +14,7 @@ import { Body, Button, Card, Chip, Empty, ErrorBox, Field, H1, H2, Loading, Mute
  * or the company employee): the shop photo, product photos, offer banners and paid banner pictures.
  */
 export default function StorePhotosForRetailer() {
-  const { retailer_id } = useLocalSearchParams<{ retailer_id: string }>();
+  const { retailer_id, created } = useLocalSearchParams<{ retailer_id: string; created?: string }>();
   const rid = Number(retailer_id);
   const key = `/store-helper/${rid}`;
   const q = useGet<any>(key);
@@ -41,6 +41,7 @@ export default function StorePhotosForRetailer() {
     <Screen onRefresh={q.refetch} refreshing={q.isRefetching}>
       <H1>{store.name}</H1>
       <Muted>{[store.address, store.pincode].filter(Boolean).join(', ')}{store.code ? ` · Store code ${store.code}` : ''}</Muted>
+      {created === '1' && <Card><Body style={{ fontWeight: '700' }}>Retailer created</Body><Muted>Add the shop photo now: take it with the camera or choose from the gallery. The first photo is the cover customers see.</Muted></Card>}
       <Card><ShopPhotos photos={store.photos} path={`${key}/photo`} refreshKey={key} /></Card>
 
       <H2>{`Products (${products.length})`}</H2>

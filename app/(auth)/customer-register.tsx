@@ -65,7 +65,7 @@ export default function CustomerRegister() {
           <Field label="Your name" value={f.name ?? ''} onChangeText={set('name')} autoCapitalize="words" error={errors.name} />
           <Field label="Mobile number" value={f.phone ?? ''} onChangeText={set('phone')} keyboardType="phone-pad" maxLength={10} error={errors.phone} />
           <Field label="Password (8+ characters)" value={f.password ?? ''} onChangeText={set('password')} secureTextEntry error={errors.password} />
-          <Field label="Email (optional, to sign in with a code)" value={f.email ?? ''} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" error={errors.email} />
+          <Field label="Email (optional, needed to reset a forgotten password)" value={f.email ?? ''} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" error={errors.email} />
           <Field label="Address" value={f.address ?? ''} onChangeText={set('address')} multiline style={{ minHeight: 60 }} error={errors.address} />
           <Field label="Pincode" value={f.pincode ?? ''} onChangeText={(v) => set('pincode')(v.replace(/\D/g, ''))} keyboardType="number-pad" maxLength={6} error={errors.pincode} />
           <Muted>{pos ? 'Your location is added.' : 'Your location is not added yet.'}</Muted>

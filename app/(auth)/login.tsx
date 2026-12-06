@@ -73,6 +73,7 @@ export default function Login() {
           </Animated.View>
           <Animated.View entering={FadeInDown.delay(260).duration(450)} style={{ gap: 14 }}>
           <Button title={primaryTitle} onPress={primary} loading={busy} />
+          {mode === 'password' && <Link href="/(auth)/forgot-password" style={{ color: colors.cyan, fontWeight: '700', textAlign: 'center' }}>Forgot password?</Link>}
           <Button variant="ghost" title={mode === 'password' ? 'Use an emailed code instead' : 'Use password instead'} onPress={() => { setMode(mode === 'password' ? 'otp' : 'password'); setNeedCode(false); setCode(''); setMsg(null); }} />
           </Animated.View>
           <Animated.View entering={FadeInDown.delay(380).duration(450)} style={{ alignItems: 'center', marginTop: 8 }}>

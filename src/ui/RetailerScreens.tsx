@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { goBack } from '../lib/nav';
 import { Alert } from './alert';
 import { useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
@@ -94,7 +93,7 @@ export function RetailerForm() {
   async function submit() {
     setErrors({}); setBusy(true);
     try {
-      await api('/distributor/retailer-accounts', {
+      const r = await api<any>('/distributor/retailer-accounts', {
         body: {
           phone: f.phone, name: f.name, password: f.password, shop_name: f.shop_name, pincode: f.pincode,
           ...(f.email ? { email: f.email } : {}), ...(f.address ? { address: f.address } : {}), ...(f.gst_no ? { gst_no: f.gst_no } : {}),
@@ -102,7 +101,9 @@ export function RetailerForm() {
         },
       });
       qc.invalidateQueries({ queryKey: ['/distributor/retailers'] });
-      goBack(router);
+      qc.invalidateQueries({ queryKey: ['/store-helper/retailers'] });
+      // straight on to the shop photo: customers see it at the top of this store in their app
+      router.replace({ pathname: '/store-photos', params: { retailer_id: String(r.id), created: '1' } });
     } catch (e: any) { setErrors({ ...fieldErrors(e), _: e.message }); } finally { setBusy(false); }
   }
 
@@ -124,7 +125,8 @@ export function RetailerForm() {
 
 
       {!!errors._ && <Body style={{ color: '#D93A55' }}>{errors._}</Body>}
-      <Button title="Create retailer" onPress={submit} loading={busy} />
+      <Muted>Next you can add the shop photo (front, inside, counter). Customers see it at the top of this store in their app.</Muted>
+      <Button title="Create retailer & add shop photo" onPress={submit} loading={busy} />
     </Screen>
   );
 }
