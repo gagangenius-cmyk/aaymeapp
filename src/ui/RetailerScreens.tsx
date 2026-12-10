@@ -1,4 +1,8 @@
 import React, { useState } from 'react';
+import { View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { colors } from '../lib/theme';
+import { SearchBar } from './SearchBar';
 import { Alert } from './alert';
 import { useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
@@ -31,7 +35,7 @@ export function RetailerList({ createRoute }: { createRoute: string }) {
   return (
     <Screen onRefresh={q.refetch} refreshing={q.isRefetching}>
       <H1>Retailers</H1>
-      <Row><Button title="Add new retailer" onPress={() => router.push(createRoute as any)} /><Button variant="ghost" title="Store photos" onPress={() => router.push('/store-helper')} /></Row>
+      <Row style={{ flexWrap: 'nowrap' }}><View style={{ flex: 1.3 }}><Button title="+ Add retailer" onPress={() => router.push(createRoute as any)} /></View><View style={{ flex: 1 }}><Button variant="ghost" title="Store photos" onPress={() => router.push('/store-helper')} /></View></Row>
       {role === 'distributor' && (
         <Card>
           <Muted>Already on AAYME? Invite them by phone; they must accept before you can supply them.</Muted>
@@ -59,15 +63,26 @@ export function RetailerList({ createRoute }: { createRoute: string }) {
           </Row>}
         </Card>
       )}
-      <Field label="Search retailer" value={find} onChangeText={setFind} placeholder="Shop name, owner name or phone number" />
+      <SearchBar value={find} onChange={setFind} placeholder="Shop name, owner name or phone number" />
       {q.isLoading ? <Loading /> : q.error ? <ErrorBox error={q.error} retry={q.refetch} /> : !q.data.retailers.length ? <Empty text="No retailers yet" /> :
         !shown(q.data.retailers).length ? <Empty text="No retailer matches your search" /> :
         shown(q.data.retailers).map((r: any) => (
-          <Card key={r.id} style={picked.includes(r.id) ? { borderColor: '#2874F0' } : undefined} onPress={() => (selecting ? toggle(r.id) : router.push({ pathname: '/retailer-manage', params: { retailer_id: String(r.id), name: r.shop_name } }))}>
-            <Body style={{ fontWeight: '700' }}>{selecting ? (picked.includes(r.id) ? '✓ ' : '○ ') : ''}{r.shop_name}</Body>
-            <Muted>{r.name} · {r.phone} · {r.pincode}</Muted>
-            <Muted>Managed by {r.managed_by_name ?? 'distributor'} · due {inr(Number(r.balance_due_paise) / 100)}{r.category_names ? ` · ${r.category_names}` : ''}</Muted>
-            {!selecting && <Row><Button small title="Collect cash / payment" onPress={() => router.push({ pathname: '/retailer-ledger', params: { retailer_id: String(r.id), name: r.shop_name } })} /></Row>}
+          <Card key={r.id} style={picked.includes(r.id) ? { borderColor: colors.primary, borderWidth: 1.5 } : undefined} onPress={() => (selecting ? toggle(r.id) : router.push({ pathname: '/retailer-manage', params: { retailer_id: String(r.id), name: r.shop_name } }))}>
+            <Row style={{ flexWrap: 'nowrap', alignItems: 'flex-start', gap: 12 }}>
+              {selecting
+                ? <Ionicons name={picked.includes(r.id) ? 'checkbox' : 'square-outline'} size={26} color={picked.includes(r.id) ? colors.primary : colors.muted} />
+                : <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: colors.primary + '12', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="storefront" size={22} color={colors.primary} /></View>}
+              <View style={{ flex: 1, gap: 2 }}>
+                <Body style={{ fontWeight: '700' }}>{r.shop_name}</Body>
+                <Muted>{r.name} · {r.phone} · {r.pincode}</Muted>
+                <Muted numberOfLines={1}>{`Managed by ${r.managed_by_name ?? 'distributor'}${r.category_names ? ` · ${r.category_names}` : ''}`}</Muted>
+              </View>
+              <View style={{ alignItems: 'flex-end' }}>
+                <Muted>Due</Muted>
+                <Body style={{ fontWeight: '800', color: Number(r.balance_due_paise) > 0 ? colors.danger : colors.green }}>{inr(Number(r.balance_due_paise) / 100)}</Body>
+              </View>
+            </Row>
+            {!selecting && Number(r.balance_due_paise) > 0 && <Button small variant="ghost" title="Collect cash / payment" onPress={() => router.push({ pathname: '/retailer-ledger', params: { retailer_id: String(r.id), name: r.shop_name } })} />}
           </Card>
         ))}
       {!!q.data?.pending?.length && <><H2>Waiting for retailer to accept</H2>{q.data.pending.map((p: any) => <Row key={p.id} style={{ justifyContent: 'space-between' }}><Muted>{p.phone}</Muted>{role === 'distributor' && <Button small variant="ghost" title="Withdraw" onPress={() => cancel.mutate({ id: p.id })} />}</Row>)}</>}

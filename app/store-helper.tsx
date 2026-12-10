@@ -4,7 +4,8 @@ import { useRouter } from 'expo-router';
 import { mediaUrl } from '../src/lib/api';
 import { useGet } from '../src/lib/hooks';
 import { colors } from '../src/lib/theme';
-import { Body, Card, Chip, Empty, ErrorBox, Field, H1, Loading, Muted, Row, Screen } from '../src/ui/kit';
+import { Body, Card, Chip, Empty, ErrorBox, H1, Loading, Muted, Row, Screen } from '../src/ui/kit';
+import { SearchBar } from '../src/ui/SearchBar';
 
 /** The retailers I onboarded or look after, to put up their shop and product photos. */
 export default function StoreHelper() {
@@ -15,7 +16,7 @@ export default function StoreHelper() {
     <Screen onRefresh={q.refetch} refreshing={q.isRefetching}>
       <H1>Store photos</H1>
       <Muted>Shops you onboarded or look after. Add the shop photo, product photos and banners for them.</Muted>
-      <Field label="Search retailer" value={find} onChangeText={setFind} placeholder="Shop name, owner name or phone number" />
+      <SearchBar value={find} onChange={setFind} placeholder="Shop name, owner name or phone number" />
       {q.isLoading ? <Loading /> : q.error ? <ErrorBox error={q.error} retry={q.refetch} /> : !q.data.retailers.length ? <Empty text="No retailers to show" /> :
         q.data.retailers.map((r: any) => (
           <Card key={r.id} onPress={() => router.push({ pathname: '/store-photos', params: { retailer_id: String(r.id) } })}>

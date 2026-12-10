@@ -3,6 +3,7 @@ import { SearchScan } from '../../src/ui/SearchScan';
 import { useRouter } from 'expo-router';
 import { fieldErrors, useGet, useSend } from '../../src/lib/hooks';
 import { Body, Button, Card, Chip, Empty, ErrorBox, Field, H2, inr, Loading, Muted, Row, Screen, Stat } from '../../src/ui/kit';
+import { SearchBar } from '../../src/ui/SearchBar';
 
 /** Stock control: totals and valuation, per-product positions, warehouses. */
 export default function Inventory() {
@@ -48,7 +49,7 @@ export default function Inventory() {
       <Row><Field label="New warehouse" value={wname} onChangeText={setWname} style={{ minWidth: 200 }} /><Button small title="Add" disabled={wname.trim().length < 2} loading={addWh.isPending} onPress={() => addWh.mutate({ name: wname.trim() })} /></Row>
 
       <H2>Stock by product</H2>
-      <Field label="Search" value={text} onChangeText={setText} placeholder="Name, SKU or barcode" />
+      <SearchBar value={text} onChange={setText} placeholder="Name, SKU or barcode" scan />
       <SearchScan onCode={setText} />
       <Row><Chip label="Low stock only" active={low} onPress={() => setLow(!low)} /><Button small variant="ghost" title="Movements" onPress={() => router.push('/inventory/movements')} /><Button small variant="ghost" title="Stock check" onPress={() => router.push({ pathname: '/recon', params: { path: '/inventory/reconciliation' } })} /></Row>
       {pos.isLoading ? <Loading /> : pos.error ? <ErrorBox error={pos.error} retry={pos.refetch} /> : !pos.data.positions.length ? <Empty text="No products" /> :

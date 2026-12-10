@@ -7,6 +7,7 @@ import { useGet } from '../../src/lib/hooks';
 import { toast } from '../../src/ui/Toast';
 import { Alert } from '../../src/ui/alert';
 import { Body, Button, Card, Chip, Empty, ErrorBox, Field, H2, inr, Loading, Muted, Row, Screen } from '../../src/ui/kit';
+import { SearchBar } from '../../src/ui/SearchBar';
 
 /** Copy products from a distributor's catalogue into the store. Your cost is what you pay (with GST); your selling price is the cost plus your markup. */
 export default function StoreImport() {
@@ -39,7 +40,7 @@ export default function StoreImport() {
         <H2>Your markup</H2>
         <Row><Field label="Markup on your cost (%)" value={markup} onChangeText={setMarkup} keyboardType="decimal-pad" style={{ minWidth: 150 }} /><Field label="Opening stock" value={stock} onChangeText={setStock} keyboardType="number-pad" style={{ minWidth: 120 }} /></Row>
       </Card>
-      <Field label="Search the catalogue" value={text} onChangeText={setText} placeholder="Name, brand or barcode" />
+      <SearchBar value={text} onChange={setText} placeholder="Name, brand or barcode" scan />
       {q.isLoading ? <Loading /> : q.error ? <ErrorBox error={q.error} retry={q.refetch} /> : !q.data.products.length ? <Empty text="No products found" /> :
         q.data.products.map((p: any) => (
           <Card key={p.id} style={picked.includes(p.id) ? { borderColor: '#2874F0' } : undefined} onPress={p.already_in_store ? undefined : () => toggle(p.id)}>

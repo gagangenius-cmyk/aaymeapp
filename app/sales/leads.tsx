@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { fieldErrors, useGet, useSend } from '../../src/lib/hooks';
 import { Body, Button, Card, Chip, Empty, ErrorBox, Field, H2, Loading, Muted, Row, Screen } from '../../src/ui/kit';
+import { SearchBar } from '../../src/ui/SearchBar';
 
 const STATUSES = ['new', 'contacted', 'interested', 'converted', 'lost'] as const;
 const LABEL: Record<string, string> = { new: 'New', contacted: 'Contacted', interested: 'Interested', converted: 'Converted', lost: 'Lost' };
@@ -30,7 +31,7 @@ export default function Leads() {
           onPress={() => add.mutate({ name: f.name.trim(), phone: f.phone, ...(f.shop_name?.trim() ? { shop_name: f.shop_name.trim() } : {}), ...(f.city?.trim() ? { city: f.city.trim() } : {}), ...(f.note?.trim() ? { note: f.note.trim() } : {}) }, { onError: (e) => setErrors(fieldErrors(e)) })} />
       </Card>
 
-      <Field label="Search leads" value={find} onChangeText={setFind} placeholder="Name, shop name or phone number" />
+      <SearchBar value={find} onChange={setFind} placeholder="Name, shop name or phone number" />
       <Row>
         <Chip label={`All`} active={status === ''} onPress={() => setStatus('')} />
         {STATUSES.map((s) => <Chip key={s} label={`${LABEL[s]}${q.data?.counts?.[s] ? ` (${q.data.counts[s]})` : ''}`} active={status === s} onPress={() => setStatus(s)} />)}

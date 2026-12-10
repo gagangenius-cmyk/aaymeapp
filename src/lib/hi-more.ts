@@ -640,4 +640,6 @@ export const HI_MORE: Record<string, string> = {
   "Call customer": "ग्राहक को कॉल करें",
   "+ Add product": "+ प्रोडक्ट जोड़ें",
   "Payment pending": "भुगतान बाकी",
+  "+ Add retailer": "+ रिटेलर जोड़ें",
+  "Due": "बकाया",
 };

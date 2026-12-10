@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../../src/lib/auth';
 import { useGet } from '../../src/lib/hooks';
-import { Body, Button, Card, Chip, Empty, ErrorBox, Field, Loading, Muted, Row, Screen } from '../../src/ui/kit';
+import { Body, Button, Card, Chip, Empty, ErrorBox, Loading, Muted, Row, Screen } from '../../src/ui/kit';
 import { statusLabel } from '../../src/ui/OrderBits';
+import { SearchBar } from '../../src/ui/SearchBar';
 
 const STATUS = [['active', 'Active'], ['resolved', 'Resolved'], ['all', 'All']];
 const TONE: Record<string, 'ok' | 'warn' | 'danger' | undefined> = { urgent: 'danger', high: 'warn', normal: undefined, low: undefined };
@@ -20,7 +21,7 @@ export default function Desk() {
   return (
     <Screen onRefresh={q.refetch} refreshing={q.isRefetching}>
       <Row><Button small variant="ghost" title="Performance" onPress={() => router.push('/desk/stats')} />{role === 'admin' && <Button small variant="ghost" title="SLA & categories" onPress={() => router.push('/desk/settings')} />}</Row>
-      <Field label="Search" value={text} onChangeText={setText} placeholder="Ticket no., subject or shop" />
+      <SearchBar value={text} onChange={setText} placeholder="Ticket no., subject or shop" />
       <Row>
         {STATUS.map(([v, l]) => <Chip key={v} label={l} active={status === v} onPress={() => setStatus(v)} />)}
         <Chip label="Mine" active={mine} onPress={() => setMine(!mine)} />

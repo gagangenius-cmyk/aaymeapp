@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useGet, useSend } from '../../src/lib/hooks';
 import { Body, Button, Card, Chip, Empty, ErrorBox, Field, H2, inr, Loading, Muted, Row, Screen, Tabs } from '../../src/ui/kit';
 import { statusLabel } from '../../src/ui/OrderBits';
+import { SearchBar } from '../../src/ui/SearchBar';
 
 const FILTERS: [string, string][] = [['', 'All'], ['awaiting_payment', 'Waiting for payment'], ['payment_submitted', 'To confirm'], ['paid', 'Paid'], ['rejected', 'Rejected'], ['refunded', 'Refunded']];
 const TONE: Record<string, 'ok' | 'warn' | 'danger' | undefined> = { paid: 'ok', awaiting_payment: 'warn', payment_submitted: 'warn', rejected: 'danger', refunded: 'danger', cancelled: 'danger' };
@@ -20,7 +21,7 @@ export default function SalesHistory() {
   const cancel = useSend<{ id: number }>((b) => `/sales/${b.id}/cancel`, { invalidate: ['/sales/history'], success: 'Cancelled' });
   return (
     <Screen onRefresh={q.refetch} refreshing={q.isRefetching}>
-      <Field label="Search" value={find} onChangeText={setFind} placeholder="Shop name, owner name or phone number" />
+      <SearchBar value={find} onChange={setFind} placeholder="Shop name, owner name or phone number" />
       <Tabs options={FILTERS} value={status} onChange={setStatus} />
       {q.isLoading ? <Loading /> : q.error ? <ErrorBox error={q.error} retry={q.refetch} /> : !q.data.sales.length ? <Empty text="No sales yet" /> :
         q.data.sales.map((s: any) => (

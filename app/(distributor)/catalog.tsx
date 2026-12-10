@@ -6,7 +6,8 @@ import { ProductImage } from '../../src/ui/ProductImage';
 import { useGet, useSend } from '../../src/lib/hooks';
 import { Alert } from '../../src/ui/alert';
 import { PromptModal, usePrompt } from '../../src/ui/PromptModal';
-import { Body, Button, Card, Chip, Empty, ErrorBox, Field, H1, inr, Loading, Muted, Row, Screen, Tabs } from '../../src/ui/kit';
+import { Body, Button, Card, Chip, Empty, ErrorBox, H1, inr, Loading, Muted, Row, Screen, Tabs } from '../../src/ui/kit';
+import { SearchBar } from '../../src/ui/SearchBar';
 
 const FILTERS = [['', 'All'], ['active', 'Active'], ['low', 'Low stock'], ['out', 'Out of stock'], ['hidden', 'Hidden']] as const;
 
@@ -47,7 +48,7 @@ export default function Catalog() {
           </Row>
         </Card>
       )}
-      <Field label="Search" value={text} onChangeText={setText} placeholder="Name, brand, SKU or barcode" />
+      <SearchBar value={text} onChange={setText} placeholder="Name, brand, SKU or barcode" scan />
       <SearchScan onCode={setText} />
       <Tabs options={FILTERS} value={status} onChange={setStatus} />
       {q.data?.summary && <Muted>{q.data.summary.total} products · {q.data.summary.low_stock} low · {q.data.summary.out_of_stock} out of stock</Muted>}

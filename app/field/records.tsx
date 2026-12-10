@@ -4,7 +4,8 @@ import { useRouter } from 'expo-router';
 import { useAuth } from '../../src/lib/auth';
 import { mediaUrl } from '../../src/lib/api';
 import { useGet } from '../../src/lib/hooks';
-import { Body, Button, Card, Chip, Empty, ErrorBox, Field, H2, Loading, Muted, Row, Screen } from '../../src/ui/kit';
+import { Body, Button, Card, Chip, Empty, ErrorBox, H2, Loading, Muted, Row, Screen } from '../../src/ui/kit';
+import { SearchBar } from '../../src/ui/SearchBar';
 
 const LABEL: Record<string, string> = { branding: 'Branding', expiry_pickup: 'Expired goods taken back', return_pickup: 'Returned goods taken back' };
 
@@ -24,7 +25,7 @@ export default function FieldRecords() {
       <Card>
         <H2>Record at a shop</H2>
         <Muted>Choose the shop, then add a branding photo, or expired or returned goods you took back.</Muted>
-        <Field label="Search retailer" value={find} onChangeText={setFind} placeholder="Shop name, owner name or phone number" />
+        <SearchBar value={find} onChange={setFind} placeholder="Shop name, owner name or phone number" />
         {shops.isLoading ? <Loading /> : shops.error ? <ErrorBox error={shops.error} retry={shops.refetch} /> : !matches.length ? <Muted>{(shops.data?.retailers ?? []).length ? 'No retailer matches your search.' : 'No retailers yet.'}</Muted> :
           matches.slice(0, 8).map((r: any) => (
             <Row key={r.id} style={{ justifyContent: 'space-between' }}>

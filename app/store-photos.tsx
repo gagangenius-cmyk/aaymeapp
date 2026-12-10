@@ -9,7 +9,8 @@ import { useGet } from '../src/lib/hooks';
 import { Alert } from '../src/ui/alert';
 import { pickPicture, ShopPhotos } from '../src/ui/ShopPhoto';
 import { StorePhotos } from '../src/ui/StorePhotos';
-import { Body, Button, Card, Chip, Empty, ErrorBox, Field, H1, H2, Loading, Muted, Row, Screen } from '../src/ui/kit';
+import { Body, Button, Card, Chip, Empty, ErrorBox, H1, H2, Loading, Muted, Row, Screen } from '../src/ui/kit';
+import { SearchBar } from '../src/ui/SearchBar';
 
 /**
  * Pictures for one retailer's store, put up by whoever onboarded them and works with them (distributor, their employee,
@@ -55,7 +56,7 @@ export default function StorePhotosForRetailer() {
       {missing > 0 && <Muted>{`${missing} without a photo (shown first)`}</Muted>}
       {!products.length ? <Empty text="This store has no products yet. The retailer adds products; you can then add their photos here." /> : (
         <>
-          <Field label="Search product" value={find} onChangeText={setFind} placeholder="Name, brand or category" />
+          <SearchBar value={find} onChange={setFind} placeholder="Name, brand or category" />
           {shown.map((p: any) => (
             <Card key={p.id} onPress={open === p.id ? undefined : () => setOpen(p.id)}>
               <Row style={{ justifyContent: 'space-between' }}>

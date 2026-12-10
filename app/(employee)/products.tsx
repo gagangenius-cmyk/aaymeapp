@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useGet } from '../../src/lib/hooks';
-import { Body, Card, Chip, Empty, ErrorBox, Field, H1, Loading, Muted, Row, Screen } from '../../src/ui/kit';
+import { Body, Card, Chip, Empty, ErrorBox, H1, Loading, Muted, Row, Screen } from '../../src/ui/kit';
+import { SearchBar } from '../../src/ui/SearchBar';
 
 /** Employee: the distributor's products. Tap one to choose who can see it (everyone, only your retailers, or chosen pincodes). */
 export default function EmployeeProducts() {
@@ -11,7 +12,7 @@ export default function EmployeeProducts() {
   return (
     <Screen onRefresh={q.refetch} refreshing={q.isRefetching}>
       <H1>Products</H1>
-      <Field label="Search" value={text} onChangeText={setText} placeholder="Name, brand, SKU or barcode" />
+      <SearchBar value={text} onChange={setText} placeholder="Name, brand, SKU or barcode" scan />
       {q.isLoading ? <Loading /> : q.error ? <ErrorBox error={q.error} retry={q.refetch} /> : !q.data.products.length ? <Empty text="No products" /> :
         q.data.products.map((p: any) => (
           <Card key={p.id} onPress={() => router.push({ pathname: '/product-audience', params: { id: String(p.id), name: p.display_name } })}>
