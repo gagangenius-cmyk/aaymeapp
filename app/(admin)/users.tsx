@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Alert } from '../../src/ui/alert';
 import { useRouter } from 'expo-router';
 import { useGet, useSend } from '../../src/lib/hooks';
-import { Body, Button, Card, Chip, Empty, ErrorBox, Field, H1, Loading, Muted, Row, Screen } from '../../src/ui/kit';
+import { Body, Button, Card, Chip, Empty, ErrorBox, Field, H1, Loading, Muted, Row, Screen, Tabs } from '../../src/ui/kit';
 
 const ROLES = [['', 'All'], ['company_employee', 'Company staff'], ['distributor', 'Distributors'], ['employee', 'Dist. employees'], ['retailer', 'Retailers']] as const;
 
@@ -23,7 +23,7 @@ export default function Users() {
     <Screen onRefresh={q.refetch} refreshing={q.isRefetching}>
       <H1>Users</H1>
       <Field label="Search" value={text} onChangeText={setText} placeholder="Name, phone or email" />
-      <Row>{ROLES.map(([v, l]) => <Chip key={v} label={l} active={role === v} onPress={() => setRole(v)} />)}</Row>
+      <Tabs options={ROLES} value={role} onChange={setRole} />
       {q.isLoading ? <Loading /> : q.error ? <ErrorBox error={q.error} retry={q.refetch} /> : !q.data.users.length ? <Empty text="No users match" /> :
         q.data.users.map((u: any) => (
           <Card key={u.id}>

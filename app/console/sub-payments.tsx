@@ -3,6 +3,7 @@ import { Alert } from '../../src/ui/alert';
 import { useGet, useSend } from '../../src/lib/hooks';
 import { Body, Button, Card, Chip, Empty, ErrorBox, inr, Loading, Muted, Row, Screen } from '../../src/ui/kit';
 import { PromptModal, usePrompt } from '../../src/ui/PromptModal';
+import { StatusFilter } from '../../src/ui/OrderBits';
 
 const FILTERS = ['pending', 'confirmed', 'rejected', 'all'];
 
@@ -15,7 +16,7 @@ export default function SubPayments() {
   const prompt = usePrompt();
   return (
     <Screen onRefresh={q.refetch} refreshing={q.isRefetching}>
-      <Row>{FILTERS.map((s) => <Chip key={s} label={s} active={status === s} onPress={() => setStatus(s)} />)}</Row>
+      <StatusFilter options={FILTERS} value={status} onChange={setStatus} />
       {q.isLoading ? <Loading /> : q.error ? <ErrorBox error={q.error} retry={q.refetch} /> : !q.data.payments.length ? <Empty text="Nothing here" /> :
         q.data.payments.map((p: any) => (
           <Card key={p.id}>

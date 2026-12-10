@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useGet, useSend } from '../../src/lib/hooks';
-import { Body, Button, Card, Chip, Empty, ErrorBox, Field, H2, inr, Loading, Muted, Row, Screen } from '../../src/ui/kit';
+import { Body, Button, Card, Chip, Empty, ErrorBox, Field, H2, inr, Loading, Muted, Row, Screen, Tabs } from '../../src/ui/kit';
 import { statusLabel } from '../../src/ui/OrderBits';
 
 const FILTERS: [string, string][] = [['', 'All'], ['awaiting_payment', 'Waiting for payment'], ['payment_submitted', 'To confirm'], ['paid', 'Paid'], ['rejected', 'Rejected'], ['refunded', 'Refunded']];
@@ -21,7 +21,7 @@ export default function SalesHistory() {
   return (
     <Screen onRefresh={q.refetch} refreshing={q.isRefetching}>
       <Field label="Search" value={find} onChangeText={setFind} placeholder="Shop name, owner name or phone number" />
-      <Row>{FILTERS.map(([v, l]) => <Chip key={v} label={l} active={status === v} onPress={() => setStatus(v)} />)}</Row>
+      <Tabs options={FILTERS} value={status} onChange={setStatus} />
       {q.isLoading ? <Loading /> : q.error ? <ErrorBox error={q.error} retry={q.refetch} /> : !q.data.sales.length ? <Empty text="No sales yet" /> :
         q.data.sales.map((s: any) => (
           <Card key={s.id}>
@@ -33,7 +33,7 @@ export default function SalesHistory() {
             {s.decision_note ? <Muted style={{ color: '#D93A55' }}>{s.decision_note}</Muted> : null}
             {['awaiting_payment', 'rejected'].includes(s.status) && (paying === s.id ? (<>
               <H2>Payment details</H2>
-              <Row>{METHODS.map(([k, l]) => <Chip key={k} label={l} active={method === k} onPress={() => setMethod(k)} />)}</Row>
+              <Tabs options={METHODS} value={method} onChange={setMethod} />
               {method !== 'cash' && <Field label="Payment reference" value={reference} onChangeText={setReference} autoCapitalize="characters" />}
               <Row>
                 <Button small title="Send for confirmation" loading={pay.isPending} disabled={method !== 'cash' && reference.trim().length < 4} onPress={() => pay.mutate({ id: s.id, method, ...(reference.trim() ? { reference: reference.trim() } : {}) })} />

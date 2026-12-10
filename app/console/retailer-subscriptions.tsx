@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useGet } from '../../src/lib/hooks';
-import { Body, Card, Chip, Empty, ErrorBox, inr, Loading, Muted, Row, Screen } from '../../src/ui/kit';
+import { Body, Card, Chip, Empty, ErrorBox, inr, Loading, Muted, Row, Screen, Tabs } from '../../src/ui/kit';
 
 const STATES: [string, string][] = [['active', 'Active'], ['expiring', 'Ending in 7 days'], ['expired', 'Expired'], ['all', 'All']];
 
@@ -10,7 +10,7 @@ export default function RetailerSubscriptions() {
   const q = useGet<any>('/admin/retailer-subscriptions', { state });
   return (
     <Screen onRefresh={q.refetch} refreshing={q.isRefetching}>
-      <Row>{STATES.map(([v, l]) => <Chip key={v} label={l} active={state === v} onPress={() => setState(v)} />)}</Row>
+      <Tabs options={STATES} value={state} onChange={setState} />
       {q.isLoading ? <Loading /> : q.error ? <ErrorBox error={q.error} retry={q.refetch} /> : !q.data.subscriptions.length ? <Empty text="Nothing here" /> :
         q.data.subscriptions.map((s: any) => (
           <Card key={s.id}>

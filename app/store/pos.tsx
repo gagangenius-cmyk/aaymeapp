@@ -6,7 +6,7 @@ import { useGet } from '../../src/lib/hooks';
 import { toast } from '../../src/ui/Toast';
 import { Alert } from '../../src/ui/alert';
 import { Scanner, PRODUCT_CODES } from '../../src/ui/Scanner';
-import { Body, Button, Card, Chip, Empty, Field, H2, inr, Muted, Row, Screen } from '../../src/ui/kit';
+import { Body, Button, Card, Chip, Empty, Field, H2, inr, Muted, Row, Screen, Tabs } from '../../src/ui/kit';
 
 interface Line { product: any; qty: number }
 const MODES: [string, string][] = [['cash', 'Cash'], ['card', 'Card'], ['upi', 'UPI']];
@@ -67,7 +67,7 @@ export default function Pos() {
       {!!lines.length && (<>
         <Field label="Discount (INR, optional)" value={discount} onChangeText={setDiscount} keyboardType="decimal-pad" />
         <H2>Payment</H2>
-        <Row>{MODES.map(([k, l]) => <Chip key={k} label={l} active={mode === k} onPress={() => setMode(k)} />)}</Row>
+        <Tabs options={MODES} value={mode} onChange={setMode} />
         <Card>
           <Row style={{ justifyContent: 'space-between' }}><Muted>Items</Muted><Body>{inr(total)}</Body></Row>
           {off > 0 && <Row style={{ justifyContent: 'space-between' }}><Muted>Discount</Muted><Body>− {inr(off)}</Body></Row>}

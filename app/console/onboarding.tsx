@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Alert } from '../../src/ui/alert';
 import { useGet, useSend } from '../../src/lib/hooks';
-import { Body, Button, Card, Chip, Empty, ErrorBox, inr, Loading, Muted, Row, Screen } from '../../src/ui/kit';
+import { Body, Button, Card, Chip, Empty, ErrorBox, inr, Loading, Muted, Row, Screen, Tabs } from '../../src/ui/kit';
 import { PromptModal, usePrompt } from '../../src/ui/PromptModal';
 
 const FILTERS = [['payment_submitted', 'To confirm'], ['awaiting_payment', 'Awaiting payment'], ['completed', 'Completed'], ['failed', 'Failed'], ['all', 'All']];
@@ -15,7 +15,7 @@ export default function AdminOnboarding() {
   const prompt = usePrompt();
   return (
     <Screen onRefresh={q.refetch} refreshing={q.isRefetching}>
-      <Row>{FILTERS.map(([v, l]) => <Chip key={v} label={l} active={status === v} onPress={() => setStatus(v)} />)}</Row>
+      <Tabs options={FILTERS} value={status} onChange={setStatus} />
       {q.isLoading ? <Loading /> : q.error ? <ErrorBox error={q.error} retry={q.refetch} /> : !q.data.requests.length ? <Empty text="Nothing here" /> :
         q.data.requests.map((r: any) => (
           <Card key={r.id}>

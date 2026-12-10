@@ -136,6 +136,15 @@ export function Chip({ label, active, onPress, tone }: { label: string; active?:
   return <APressable onPress={() => { tap('light'); onPress(); }} {...press.handlers} accessibilityRole="button" accessibilityState={{ selected: !!active }} style={[box, press.style]}>{body}</APressable>;
 }
 
+/** One scrolling line of filter chips ([value, label] pairs), the way shopping apps show filters: never wraps over several lines. */
+export function Tabs<T>({ options, value, onChange }: { options: ReadonlyArray<ReadonlyArray<any>>; value: T; onChange: (v: T) => void }) {
+  return (
+    <Animated.ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} style={{ flexGrow: 0 }}>
+      {options.map(([v, l]) => <Chip key={String(v)} label={String(l)} active={value === v} onPress={() => onChange(v as T)} />)}
+    </Animated.ScrollView>
+  );
+}
+
 export const Row = ({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) => <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }, style]}>{children}</View>;
 
 export function Stat({ label, value, tone }: { label: string; value: string | number; tone?: 'ok' | 'warn' | 'danger' }) {

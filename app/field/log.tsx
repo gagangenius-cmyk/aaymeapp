@@ -8,7 +8,7 @@ import { goBack } from '../../src/lib/nav';
 import { fieldErrors } from '../../src/lib/hooks';
 import { toast } from '../../src/ui/Toast';
 import { Alert } from '../../src/ui/alert';
-import { Button, Chip, Field, H2, Muted, Row, Screen } from '../../src/ui/kit';
+import { Button, Chip, Field, H2, Muted, Row, Screen, Tabs } from '../../src/ui/kit';
 
 const KINDS = [['branding', 'Branding (poster, flex, board)'], ['expiry_pickup', 'Expired goods taken back'], ['return_pickup', 'Returned goods taken back']] as const;
 
@@ -49,7 +49,7 @@ export default function FieldLog() {
   return (
     <Screen>
       <H2>{name ?? `Shop #${retailer_id}`}</H2>
-      <Row>{KINDS.map(([k, l]) => <Chip key={k} label={l} active={kind === k} onPress={() => setKind(k)} />)}</Row>
+      <Tabs options={KINDS} value={kind} onChange={setKind} />
       <Field label={kind === 'branding' ? 'What was put up? (e.g. Flex board 4x2)' : 'Reason (e.g. expired, damaged)'} value={f.title ?? ''} onChangeText={set('title')} error={errors.title} />
       {needsProduct && <Row>
         <Field label="Product" value={f.product_name ?? ''} onChangeText={set('product_name')} style={{ minWidth: 180 }} error={errors.product_name} />

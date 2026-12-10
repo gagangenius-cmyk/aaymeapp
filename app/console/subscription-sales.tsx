@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useGet, useSend } from '../../src/lib/hooks';
 import { Alert } from '../../src/ui/alert';
 import { PromptModal, usePrompt } from '../../src/ui/PromptModal';
-import { Body, Button, Card, Chip, Empty, ErrorBox, inr, Loading, Muted, Row, Screen } from '../../src/ui/kit';
+import { Body, Button, Card, Chip, Empty, ErrorBox, inr, Loading, Muted, Row, Screen, Tabs } from '../../src/ui/kit';
 import { statusLabel } from '../../src/ui/OrderBits';
 
 const FILTERS: [string, string][] = [['payment_submitted', 'To confirm'], ['open', 'Waiting for payment'], ['paid', 'Paid'], ['refunded', 'Refunded'], ['rejected', 'Rejected'], ['all', 'All']];
@@ -19,7 +19,7 @@ export default function SubscriptionSales() {
   const refund = useSend<{ id: number; note?: string }>((b) => `/admin/subscription-sales/${b.id}/refund`, { invalidate: inv, success: 'Refunded' });
   return (
     <Screen onRefresh={q.refetch} refreshing={q.isRefetching}>
-      <Row>{FILTERS.map(([v, l]) => <Chip key={v} label={l} active={status === v} onPress={() => setStatus(v)} />)}</Row>
+      <Tabs options={FILTERS} value={status} onChange={setStatus} />
       {q.isLoading ? <Loading /> : q.error ? <ErrorBox error={q.error} retry={q.refetch} /> : !q.data.sales.length ? <Empty text="Nothing here" /> :
         q.data.sales.map((s: any) => (
           <Card key={s.id}>

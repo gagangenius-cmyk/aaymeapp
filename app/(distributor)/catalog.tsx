@@ -6,7 +6,7 @@ import { ProductImage } from '../../src/ui/ProductImage';
 import { useGet, useSend } from '../../src/lib/hooks';
 import { Alert } from '../../src/ui/alert';
 import { PromptModal, usePrompt } from '../../src/ui/PromptModal';
-import { Body, Button, Card, Chip, Empty, ErrorBox, Field, H1, inr, Loading, Muted, Row, Screen } from '../../src/ui/kit';
+import { Body, Button, Card, Chip, Empty, ErrorBox, Field, H1, inr, Loading, Muted, Row, Screen, Tabs } from '../../src/ui/kit';
 
 const FILTERS = [['', 'All'], ['active', 'Active'], ['low', 'Low stock'], ['out', 'Out of stock'], ['hidden', 'Hidden']] as const;
 
@@ -49,7 +49,7 @@ export default function Catalog() {
       )}
       <Field label="Search" value={text} onChangeText={setText} placeholder="Name, brand, SKU or barcode" />
       <SearchScan onCode={setText} />
-      <Row>{FILTERS.map(([v, l]) => <Chip key={v} label={l} active={status === v} onPress={() => setStatus(v)} />)}</Row>
+      <Tabs options={FILTERS} value={status} onChange={setStatus} />
       {q.data?.summary && <Muted>{q.data.summary.total} products · {q.data.summary.low_stock} low · {q.data.summary.out_of_stock} out of stock</Muted>}
       {q.isLoading ? <Loading /> : q.error ? <ErrorBox error={q.error} retry={q.refetch} /> : !q.data.products.length ? <Empty text="No products" /> :
         q.data.products.map((p: any) => (

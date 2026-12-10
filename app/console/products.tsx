@@ -4,6 +4,7 @@ import { Alert } from '../../src/ui/alert';
 import { ProductHistory } from '../../src/ui/ProductHistory';
 import { PromptModal, usePrompt } from '../../src/ui/PromptModal';
 import { Body, Button, Card, Chip, Empty, ErrorBox, inr, Loading, Muted, Row, Screen, Toggle } from '../../src/ui/kit';
+import { StatusFilter } from '../../src/ui/OrderBits';
 
 const FILTERS = ['pending', 'rejected', 'approved'];
 
@@ -23,7 +24,7 @@ export default function AdminProducts() {
             value={settings.data.product_approval_required} onChange={(v) => Alert.alert(v ? 'Require approval?' : 'Turn approval off?', v ? 'New products stay hidden until approved.' : 'New products will go live immediately.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Yes', onPress: () => setApproval.mutate({ product_approval_required: v }) }])} />
         </Card>
       )}
-      <Row>{FILTERS.map((s) => <Chip key={s} label={s} active={status === s} onPress={() => setStatus(s)} />)}</Row>
+      <StatusFilter options={FILTERS} value={status} onChange={setStatus} />
       {q.isLoading ? <Loading /> : q.error ? <ErrorBox error={q.error} retry={q.refetch} /> : !q.data.products.length ? <Empty text="Nothing here" /> :
         q.data.products.map((p: any) => (
           <Card key={p.id}>

@@ -6,7 +6,7 @@ import { api, newKey } from '../src/lib/api';
 import { useAuth } from '../src/lib/auth';
 import { useGet, useSend } from '../src/lib/hooks';
 import { Bills } from '../src/ui/Bills';
-import { Body, Button, Card, Chip, ErrorBox, Field, H2, inr, Loading, Muted, Row, Screen } from '../src/ui/kit';
+import { Body, Button, Card, Chip, ErrorBox, Field, H2, inr, Loading, Muted, Row, Screen, Tabs } from '../src/ui/kit';
 
 const NOTES = [2000, 500, 200, 100, 50, 20, 10, 5, 2, 1];
 const TYPES = [['payment_cash', 'Cash received'], ['credit_note', 'Credit note'], ['debit_note', 'Debit note']] as const;
@@ -53,7 +53,7 @@ export default function RetailerLedger() {
       {st.isLoading ? <Loading /> : st.error ? <ErrorBox error={st.error} retry={st.refetch} /> : (<>
         <Card><Muted>Balance due</Muted><H2>{inr(st.data.balance_due)}</H2></Card>
         <Card>
-          <Row>{types.map(([k, l]) => <Chip key={k} label={l} active={type === k} onPress={() => setType(k)} />)}</Row>
+          <Tabs options={types} value={type} onChange={setType} />
           {type === 'payment_cash' && <Row><Chip label="Cash" active={mode === 'cash'} onPress={() => setMode('cash')} /><Chip label="UPI" active={mode === 'upi'} onPress={() => setMode('upi')} /></Row>}
           {cashMode ? (<>
             <Muted>How many notes / coins did you collect?</Muted>

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Linking } from 'react-native';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { api } from '../../src/lib/api';
-import { Body, Button, Card, Chip, Empty, ErrorBox, Field, Loading, Muted, Row, Screen } from '../../src/ui/kit';
+import { Body, Button, Card, Chip, Empty, ErrorBox, Field, Loading, Muted, Row, Screen, Tabs } from '../../src/ui/kit';
 
 const RANGES: [number, string][] = [[7, '7 days'], [30, '30 days'], [90, '90 days']];
 
@@ -18,7 +18,7 @@ export default function VisitHistory() {
   const rows = q.data?.pages.flatMap((p: any) => p.visits) ?? [];
   return (
     <Screen onRefresh={q.refetch} refreshing={q.isRefetching}>
-      <Row>{RANGES.map(([d, l]) => <Chip key={d} label={l} active={days === d} onPress={() => setDays(d)} />)}</Row>
+      <Tabs options={RANGES} value={days} onChange={setDays} />
       <Field label="Search shop or employee" value={text} onChangeText={setText} autoCapitalize="none" />
       {q.isLoading ? <Loading /> : q.error ? <ErrorBox error={q.error} retry={q.refetch} /> : !rows.length ? <Empty text="No visits recorded in this period" /> : rows.map((v: any) => (
         <Card key={v.id}>

@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Linking } from 'react-native';
+import { Linking, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useGet, useSend } from '../../src/lib/hooks';
 import { Alert } from '../../src/ui/alert';
 import { PromptModal, usePrompt } from '../../src/ui/PromptModal';
-import { Body, Button, Card, Chip, Empty, ErrorBox, H2, inr, Loading, Muted, Row, Screen } from '../../src/ui/kit';
-import { statusLabel } from '../../src/ui/OrderBits';
+import { Body, Button, Card, Chip, Empty, ErrorBox, H2, inr, Loading, Muted, Row, Screen, Tabs } from '../../src/ui/kit';
+import { StatusIcon, statusLabel, when } from '../../src/ui/OrderBits';
+import { colors } from '../../src/lib/theme';
 
 const FILTERS: [string, string][] = [['open', 'Open'], ['placed', 'New'], ['accepted', 'Accepted'], ['out_for_delivery', 'On the way'], ['delivered', 'Delivered'], ['cancelled', 'Cancelled'], ['', 'All']];
 const TONE: Record<string, 'ok' | 'warn' | 'danger' | undefined> = { placed: 'warn', delivered: 'ok', cancelled: 'danger', rejected: 'danger' };
@@ -30,33 +31,44 @@ export default function StoreOrders() {
   return (
     <Screen onRefresh={q.refetch} refreshing={q.isRefetching}>
       <PromptModal {...prompt.props} />
-      <Row>{FILTERS.map(([v, l]) => <Chip key={v} label={l} active={status === v} onPress={() => setStatus(v)} />)}</Row>
+      <Tabs options={FILTERS} value={status} onChange={setStatus} />
       {q.isLoading ? <Loading /> : q.error ? <ErrorBox error={q.error} retry={q.refetch} /> : !q.data.orders.length ? <Empty text="No orders here" /> :
         q.data.orders.map((o: any) => (
           <Card key={o.id} onPress={() => setOpen(open === o.id ? null : o.id)}>
-            <Row style={{ justifyContent: 'space-between' }}><Body style={{ fontWeight: '700' }}>#{o.id} · {inr(o.total)}</Body><Chip label={statusLabel(o.status)} tone={TONE[o.status]} /></Row>
-            <Muted>{o.customer_name} · {o.customer_phone} · {o.item_count} {o.item_count === 1 ? 'item' : 'items'}</Muted>
-            <Muted>{o.payment_method === 'cod' ? 'Cash on delivery' : 'UPI'} · {o.payment_status === 'paid' ? 'paid' : 'payment pending'} · {new Date(o.created_at).toLocaleString()}</Muted>
+            <Row style={{ flexWrap: 'nowrap', alignItems: 'flex-start', gap: 12 }}>
+              <StatusIcon status={o.status} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}><Body style={{ fontWeight: '700', flex: 1 }} >{o.customer_name}</Body><Body style={{ fontWeight: '800' }}>{inr(o.total)}</Body></Row>
+                <Muted>{`#${o.id} · ${o.item_count} ${o.item_count === 1 ? 'item' : 'items'} · ${when(o.created_at)}`}</Muted>
+                <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
+                  <Muted style={{ color: o.payment_status === 'paid' ? colors.green : colors.warn, fontWeight: '600' }}>{`${o.payment_method === 'cod' ? 'Cash' : 'UPI'} · ${o.payment_status === 'paid' ? 'Paid' : 'Payment pending'}`}</Muted>
+                  <Chip label={statusLabel(o.status)} tone={TONE[o.status]} />
+                </Row>
+              </View>
+            </Row>
             {open === o.id && detail.data && (<>
+              <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 4 }} />
               <H2>Items</H2>
               {detail.data.items.map((i: any) => <Row key={i.id} style={{ justifyContent: 'space-between' }}><Body style={{ flex: 1 }}>{i.name} × {i.qty}</Body><Body>{inr(i.line_total)}</Body></Row>)}
               {!!detail.data.delivery_address && <Muted>Deliver to: {detail.data.delivery_address}</Muted>}
               {!!detail.data.note && <Muted>Note: {detail.data.note}</Muted>}
               {!!detail.data.network && (
-                <Muted style={{ color: '#B45309' }}>
+                <Muted style={{ color: colors.warn }}>
                   AAYME network order: this customer belongs to {detail.data.network.customer_of ?? 'another store'}. Commission {detail.data.network.commission_pct.join(' / ')}%
                   {detail.data.network.commission ? ` · charged ${inr(detail.data.network.commission)}` : ' · charged when delivered and paid'}
                 </Muted>
               )}
               {Number(detail.data.refunded) > 0 && <Muted>Refunded: {inr(detail.data.refunded)}</Muted>}
+              {/* the next step is one big button; everything else is a smaller choice underneath */}
+              {o.status === 'placed' && <Row style={{ flexWrap: 'nowrap' }}><View style={{ flex: 2 }}><Button title="Accept order" onPress={() => ask(o.id, 'accepted', 'Accept')} /></View><View style={{ flex: 1 }}><Button variant="danger" title="Reject" onPress={() => ask(o.id, 'rejected', 'Reject')} /></View></Row>}
+              {o.status === 'accepted' && <Button title="Send out for delivery" onPress={() => ask(o.id, 'out_for_delivery', 'Out for delivery')} />}
+              {o.status === 'out_for_delivery' && <Button title="Mark delivered" onPress={() => ask(o.id, 'delivered', 'Delivered')} />}
               <Row>
-                {!!o.customer_phone && <Button small variant="ghost" title="Call" onPress={() => Linking.openURL(`tel:${o.customer_phone}`)} />}
-                {o.status === 'placed' && <><Button small title="Accept" onPress={() => ask(o.id, 'accepted', 'Accept')} /><Button small variant="danger" title="Reject" onPress={() => ask(o.id, 'rejected', 'Reject')} /></>}
-                {o.status === 'accepted' && <Button small title="Out for delivery" onPress={() => ask(o.id, 'out_for_delivery', 'Out for delivery')} />}
-                {['accepted', 'out_for_delivery'].includes(o.status) && <Button small title="Delivered" onPress={() => ask(o.id, 'delivered', 'Delivered')} />}
-                {['placed', 'accepted', 'out_for_delivery'].includes(o.status) && <Button small variant="ghost" title="Cancel" onPress={() => ask(o.id, 'cancelled', 'Cancel order')} />}
+                {!!o.customer_phone && <Button small variant="ghost" title="Call customer" onPress={() => Linking.openURL(`tel:${o.customer_phone}`)} />}
+                {o.status === 'accepted' && <Button small variant="ghost" title="Delivered" onPress={() => ask(o.id, 'delivered', 'Delivered')} />}
                 {o.payment_status !== 'paid' && !['cancelled', 'rejected'].includes(o.status) && <Button small variant="ghost" title="Mark paid" onPress={() => paid.mutate({ id: o.id })} />}
                 {o.status === 'delivered' && <Button small variant="ghost" title="Refund" onPress={() => askRefund(o.id)} />}
+                {['placed', 'accepted', 'out_for_delivery'].includes(o.status) && <Button small variant="danger" title="Cancel" onPress={() => ask(o.id, 'cancelled', 'Cancel order')} />}
               </Row>
             </>)}
           </Card>

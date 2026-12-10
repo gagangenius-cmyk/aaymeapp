@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { fieldErrors, useGet, useSend } from '../../src/lib/hooks';
 import { Alert } from '../../src/ui/alert';
 import { PromptModal, usePrompt } from '../../src/ui/PromptModal';
-import { Body, Button, Card, Chip, Empty, ErrorBox, Field, H2, inr, Loading, Muted, Row, Screen, Stat, Toggle } from '../../src/ui/kit';
+import { Body, Button, Card, Chip, Empty, ErrorBox, Field, H2, inr, Loading, Muted, Row, Screen, Stat, Toggle, Tabs } from '../../src/ui/kit';
 
 type Tab = 'overview' | 'rates' | 'dues' | 'payouts' | 'owners';
 const TABS: [Tab, string][] = [['overview', 'Overview'], ['rates', 'Rates'], ['dues', 'Dues to check'], ['payouts', 'Payouts'], ['owners', 'Customer owner']];
@@ -13,7 +13,7 @@ export default function AdminNetwork() {
   const sum = useGet<any>('/admin/network/summary');
   return (
     <Screen onRefresh={sum.refetch} refreshing={sum.isRefetching}>
-      <Row>{TABS.map(([v, l]) => <Chip key={v} label={l} active={tab === v} onPress={() => setTab(v)} />)}</Row>
+      <Tabs options={TABS} value={tab} onChange={setTab} />
       {tab === 'overview' && <Overview q={sum} />}
       {tab === 'rates' && <Rates />}
       {tab === 'dues' && <Dues />}

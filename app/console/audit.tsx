@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { api } from '../../src/lib/api';
-import { Body, Button, Card, Chip, Empty, ErrorBox, Field, Loading, Muted, Row, Screen } from '../../src/ui/kit';
+import { Body, Button, Card, Chip, Empty, ErrorBox, Field, Loading, Muted, Row, Screen, Tabs } from '../../src/ui/kit';
 
 const AREAS = [['', 'All'], ['auth', 'Sign-ins'], ['admin', 'Admin'], ['catalog', 'Catalog'], ['ledger', 'Ledger'], ['onboarding', 'Onboarding'], ['commission', 'Commission']];
 
@@ -17,7 +17,7 @@ export default function Audit() {
   const rows = q.data?.pages.flatMap((p: any) => p.entries) ?? [];
   return (
     <Screen onRefresh={q.refetch} refreshing={q.isRefetching}>
-      <Row>{AREAS.map(([v, l]) => <Chip key={v} label={l} active={action === v} onPress={() => setAction(v)} />)}</Row>
+      <Tabs options={AREAS} value={action} onChange={setAction} />
       <Field label="Actor id (optional)" value={actor} onChangeText={setActor} keyboardType="number-pad" />
       {q.isLoading ? <Loading /> : q.error ? <ErrorBox error={q.error} retry={q.refetch} /> : !rows.length ? <Empty text="No activity" /> : rows.map((e: any) => (
         <Card key={e.id}>

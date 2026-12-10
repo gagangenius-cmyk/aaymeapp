@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useGet } from '../lib/hooks';
 import { KpiHelp } from './KpiHelp';
-import { Body, Card, Chip, ErrorBox, H2, inr, Loading, Muted, Row, Screen, Stat } from './kit';
+import { Body, Card, Chip, ErrorBox, H2, inr, Loading, Muted, Row, Screen, Stat, Tabs } from './kit';
 
 const RANGES = [['7', '7 days'], ['30', '30 days'], ['90', '90 days']] as const;
 const isoDay = (offset: number) => new Date(Date.now() - offset * 86400000).toISOString().slice(0, 10);
@@ -14,7 +14,7 @@ export function AnalyticsView({ base, title }: { base: string; title: React.Reac
   return (
     <Screen onRefresh={q.refetch} refreshing={q.isRefetching}>
       {title}
-      <Row>{RANGES.map(([v, l]) => <Chip key={v} label={l} active={days === v} onPress={() => setDays(v)} />)}</Row>
+      <Tabs options={RANGES} value={days} onChange={setDays} />
       {q.isLoading ? <Loading /> : q.error ? <ErrorBox error={q.error} retry={q.refetch} /> : (<>
         <Muted>{q.data.range.distributors_in_scope != null ? `${q.data.range.distributors_in_scope} distributors in scope · ` : ''}{q.data.range.timezone}</Muted>
         <Row><Stat label="Gross sales (delivered)" value={inr(k.gross_sales)} /><Stat label="Net sales" value={inr(k.net_sales)} /></Row>

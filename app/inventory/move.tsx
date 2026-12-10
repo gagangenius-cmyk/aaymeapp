@@ -3,7 +3,7 @@ import { goBack } from '../../src/lib/nav';
 import { Alert } from '../../src/ui/alert';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useGet, useSend } from '../../src/lib/hooks';
-import { Button, Card, Chip, Field, H2, Muted, Row, Screen } from '../../src/ui/kit';
+import { Button, Card, Chip, Field, H2, Muted, Row, Screen, Tabs } from '../../src/ui/kit';
 
 type Kind = 'transfer' | 'damaged' | 'damaged/recover' | 'damaged/write-off';
 const KINDS: [Kind, string, string][] = [
@@ -32,7 +32,7 @@ export default function StockMove() {
   return (
     <Screen>
       <H2>{name ?? `Product #${product_id}`}</H2>
-      <Row>{KINDS.map(([k, l]) => <Chip key={k} label={l} active={kind === k} onPress={() => setKind(k)} />)}</Row>
+      <Tabs options={KINDS} value={kind} onChange={setKind} />
       <Muted>{KINDS.find((k) => k[0] === kind)![2]}</Muted>
       <Card>
         <Muted>{kind === 'transfer' ? 'From' : 'Warehouse (default if none chosen)'}</Muted>

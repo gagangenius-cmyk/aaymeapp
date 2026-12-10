@@ -7,7 +7,7 @@ import { goBack } from '../../src/lib/nav';
 import { fieldErrors, useGet } from '../../src/lib/hooks';
 import { Alert } from '../../src/ui/alert';
 import { Select } from '../../src/ui/Select';
-import { Body, Button, Card, Chip, ErrorBox, Field, H2, inr, Loading, Muted, Row, Screen } from '../../src/ui/kit';
+import { Body, Button, Card, Chip, ErrorBox, Field, H2, inr, Loading, Muted, Row, Screen, Tabs } from '../../src/ui/kit';
 
 const METHODS: [string, string][] = [['upi', 'UPI'], ['bank', 'Bank transfer'], ['cheque', 'Cheque'], ['cash', 'Cash']];
 
@@ -90,7 +90,7 @@ export default function Sell() {
       </>)}
 
       <H2>3. Payment</H2>
-      <Row>{METHODS.map(([k, l]) => <Chip key={k} label={l} active={method === k} onPress={() => setMethod(k)} />)}</Row>
+      <Tabs options={METHODS} value={method} onChange={setMethod} />
       {method !== 'cash' && <Field label="Payment reference (UPI UTR, bank reference or cheque number)" value={reference} onChangeText={setReference} autoCapitalize="characters" />}
       <Muted>Leave the reference empty if the retailer has not paid yet; you can add it later in Sales history.</Muted>
       <Field label="Note (optional)" value={note} onChangeText={setNote} />
