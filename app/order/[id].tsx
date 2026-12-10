@@ -8,7 +8,8 @@ import { useGet, useSend } from '../../src/lib/hooks';
 import { STATUS_TONE } from '../../src/ui/OrdersScreen';
 import { PaymentSchedule } from '../../src/ui/PaymentSchedule';
 import { Body, Button, Card, Chip, ErrorBox, H2, inr, Loading, Muted, Row, Screen } from '../../src/ui/kit';
-import { statusLabel } from '../../src/ui/OrderBits';
+import { statusLabel, when } from '../../src/ui/OrderBits';
+import { colors } from '../../src/lib/theme';
 
 type Action = { to: string; label: string; danger?: boolean };
 
@@ -69,7 +70,7 @@ export default function OrderDetail() {
         <Body style={{ fontWeight: '800', fontSize: 20 }}>{inr(o.total)}</Body>
         {o.is_adjusted && <Muted>Quantities were adjusted when accepting.</Muted>}
         {o.assigned_employee_name ? <Muted>{o.assigned_employee_kind === 'sales' ? 'Sales person' : 'Delivery person'}: {o.assigned_employee_name}{o.deliver_on ? ` · deliver on ${o.deliver_on}` : ''}</Muted> : null}
-        {cod && o.status !== 'delivered' && role !== 'retailer' && <Muted style={{ color: '#C77700' }}>Collect {inr(o.total)} in cash on delivery.</Muted>}
+        {cod && o.status !== 'delivered' && role !== 'retailer' && <Muted style={{ color: colors.warn }}>Collect {inr(o.total)} in cash on delivery.</Muted>}
       </Card>
 
       <PaymentSchedule orderId={o.id} role={role as string} status={o.status} />
@@ -117,7 +118,7 @@ export default function OrderDetail() {
       {adjusting && <Row><Button title="Accept with these quantities" onPress={acceptAdjusted} loading={move.isPending} /><Button variant="ghost" title="Cancel" onPress={() => setAdjusting(false)} /></Row>}
 
       <H2>History</H2>
-      {o.events.map((e: any, n: number) => <Muted key={n}>{new Date(e.created_at).toLocaleString()} · {statusLabel(e.to_status)}</Muted>)}
+      {o.events.map((e: any, n: number) => <Muted key={n}>{when(e.created_at)} · {statusLabel(e.to_status)}</Muted>)}
     </Screen>
   );
 }

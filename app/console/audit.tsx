@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { api } from '../../src/lib/api';
 import { Body, Button, Card, Chip, Empty, ErrorBox, Field, Loading, Muted, Row, Screen, Tabs } from '../../src/ui/kit';
+import { when } from '../../src/ui/OrderBits';
 
 const AREAS = [['', 'All'], ['auth', 'Sign-ins'], ['admin', 'Admin'], ['catalog', 'Catalog'], ['ledger', 'Ledger'], ['onboarding', 'Onboarding'], ['commission', 'Commission']];
 
@@ -22,7 +23,7 @@ export default function Audit() {
       {q.isLoading ? <Loading /> : q.error ? <ErrorBox error={q.error} retry={q.refetch} /> : !rows.length ? <Empty text="No activity" /> : rows.map((e: any) => (
         <Card key={e.id}>
           <Body style={{ fontWeight: '700' }}>{e.action}</Body>
-          <Muted>{e.actor_name ?? 'system'}{e.actor_role ? ` (${e.actor_role})` : ''} · {e.entity} {e.entity_id ?? ''} · {new Date(e.created_at).toLocaleString()}</Muted>
+          <Muted>{e.actor_name ?? 'system'}{e.actor_role ? ` (${e.actor_role})` : ''} · {e.entity} {e.entity_id ?? ''} · {when(e.created_at)}</Muted>
           {e.meta ? <Muted numberOfLines={3}>{JSON.stringify(e.meta)}</Muted> : null}
         </Card>
       ))}

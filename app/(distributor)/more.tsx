@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { useGet } from '../../src/lib/hooks';
 import { AccountScreen } from '../../src/ui/AccountScreen';
 import { Card, Chip, Muted, Row, H2, MenuGroup, MenuLink } from '../../src/ui/kit';
+import { day } from '../../src/ui/OrderBits';
 
 /** Account, subscription, and every distributor tool that does not have its own tab. */
 export default function More() {
@@ -16,7 +17,7 @@ export default function More() {
   const go = (p: string) => () => router.push(p as any);
   return (
     <AccountScreen>
-      {s && <Card onPress={go('/subscription')}><H2>Subscription</H2><Row><Chip label={s.status === 'expired' ? 'Expired' : `${s.days_left} days left`} tone={s.status === 'expired' ? 'danger' : s.status === 'expiring' ? 'warn' : 'ok'} /></Row><Muted>{s.plan_name} · ends {new Date(s.ends_at).toLocaleDateString()}</Muted></Card>}
+      {s && <Card onPress={go('/subscription')}><H2>Subscription</H2><Row><Chip label={s.status === 'expired' ? 'Expired' : `${s.days_left} days left`} tone={s.status === 'expired' ? 'danger' : s.status === 'expiring' ? 'warn' : 'ok'} /></Row><Muted>{s.plan_name} · ends {day(s.ends_at)}</Muted></Card>}
       <MenuGroup title="Business">
         <MenuLink icon="stats-chart" label="Business summary" onPress={go('/business-summary')} />
         <MenuLink icon="business" label="Business profile, UPI & store links" onPress={go('/business-profile')} />

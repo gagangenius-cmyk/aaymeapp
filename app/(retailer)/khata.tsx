@@ -3,7 +3,9 @@ import { useRouter } from 'expo-router';
 import { useGet, useSend } from '../../src/lib/hooks';
 import { Bills } from '../../src/ui/Bills';
 import { PromptModal, usePrompt } from '../../src/ui/PromptModal';
-import { Body, Button, Card, Chip, Empty, ErrorBox, H1, H2, inr, Loading, Muted, Row, Screen } from '../../src/ui/kit';
+import { Button, Card, Chip, Empty, ErrorBox, H1, H2, inr, Loading, Screen, Tabs } from '../../src/ui/kit';
+import { when } from '../../src/ui/OrderBits';
+import { BalanceCard, LedgerRow } from '../../src/ui/Ledger';
 
 /** Account ledger with each distributor: what is owed and every invoice / payment entry. */
 export default function Khata() {
@@ -18,17 +20,22 @@ export default function Khata() {
     <Screen onRefresh={() => { list.refetch(); st.refetch(); }} refreshing={st.isRefetching}>
       <H1>Khata</H1>
       {list.isLoading ? <Loading /> : list.error ? <ErrorBox error={list.error} retry={list.refetch} /> : !list.data.distributors.length ? <Empty text="No account with any distributor yet" /> : (<>
-        <Row>{list.data.distributors.map((d: any) => <Chip key={d.id} label={`${d.business_name} · ${inr(d.balance_due)}`} active={id === d.id} onPress={() => setSel(d.id)} />)}</Row>
-        {st.data && <Card><Muted>Balance due</Muted><H2>{inr(st.data.balance_due)}</H2><Button small title="Pay now" onPress={() => router.push({ pathname: '/pay', params: { distributor_id: String(id), due: String(st.data.balance_due) } })} /></Card>}
+        {list.data.distributors.length > 1 && <Tabs options={list.data.distributors.map((d: any) => [d.id, `${d.business_name} · ${inr(d.balance_due)}`])} value={id} onChange={setSel} />}
+        {st.data && (
+          <BalanceCard due={st.data.balance_due}>
+            {Number(st.data.balance_due) > 0 && <Button title="Pay now" onPress={() => router.push({ pathname: '/pay', params: { distributor_id: String(id), due: String(st.data.balance_due) } })} />}
+          </BalanceCard>
+        )}
         {!!id && <Bills query={{ distributor_id: id }} />}
         <H2>All entries</H2>
-        {st.data?.transactions.map((t: any) => (
-          <Card key={t.id}>
-            <Row style={{ justifyContent: 'space-between' }}><Body style={{ fontWeight: '700' }}>{t.type.replace(/_/g, ' ')}</Body><Body>{inr(t.amount)}</Body></Row>
-            <Muted>{new Date(t.created_at).toLocaleString()}{t.order_id ? ` · order #${t.order_id}` : ''} · balance {inr(t.balance_after)}</Muted>
-            {t.dispute ? <Chip label={`Dispute ${t.dispute.status}`} tone="warn" /> : <Button small variant="ghost" title="Dispute" onPress={() => prompt.ask({ title: 'Dispute this entry', label: 'What is wrong?', minLength: 3, onSubmit: (reason) => dispute.mutate({ id: t.id, reason }) })} />}
+        {!!st.data?.transactions.length && (
+          <Card style={{ gap: 0, paddingVertical: 4 }}>
+            {st.data.transactions.map((t: any, i: number) => (
+              <LedgerRow key={t.id} t={t} first={!i} meta={`${when(t.created_at)}${t.order_id ? ` · order #${t.order_id}` : ''}`}
+                footer={t.dispute ? <Chip label={`Dispute ${t.dispute.status}`} tone="warn" /> : <Button small variant="ghost" title="Dispute" onPress={() => prompt.ask({ title: 'Dispute this entry', label: 'What is wrong?', minLength: 3, onSubmit: (reason) => dispute.mutate({ id: t.id, reason }) })} />} />
+            ))}
           </Card>
-        ))}
+        )}
       </>)}
       <PromptModal {...prompt.props} />
     </Screen>

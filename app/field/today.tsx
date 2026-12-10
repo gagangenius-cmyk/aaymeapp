@@ -8,6 +8,7 @@ import { api } from '../../src/lib/api';
 import { useGet } from '../../src/lib/hooks';
 import { Scanner } from '../../src/ui/Scanner';
 import { Body, Button, Card, Chip, Empty, ErrorBox, H2, Loading, Muted, Row, Screen } from '../../src/ui/kit';
+import { when } from '../../src/ui/OrderBits';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -59,7 +60,7 @@ export default function Today() {
           {mine.data.visits.slice(0, 20).map((v: any) => (
             <Row key={v.id} style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
               <Body style={{ flex: 1 }}>{v.shop_name}</Body>
-              <Muted>{new Date(v.visited_at).toLocaleString()}</Muted>
+              <Muted>{when(v.visited_at)}</Muted>
             </Row>
           ))}
         </Card>

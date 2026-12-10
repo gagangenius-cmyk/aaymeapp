@@ -7,6 +7,8 @@ import { API } from '../src/lib/config';
 import { getSession } from '../src/lib/api';
 import { useGet, useSend } from '../src/lib/hooks';
 import { Body, Button, Card, Chip, Empty, ErrorBox, Field, H2, Loading, Muted, Row, Screen } from '../src/ui/kit';
+import { when } from '../src/ui/OrderBits';
+import { colors } from '../src/lib/theme';
 
 const iso = (offset: number) => new Date(Date.now() - offset * 86400000).toISOString().slice(0, 10);
 
@@ -43,7 +45,7 @@ export default function ReportsExport() {
     <Screen onRefresh={jobs.refetch} refreshing={jobs.isRefetching}>
       <H2>Choose a report</H2>
       {cat.data.reports.map((r: any) => (
-        <Card key={r.type} onPress={() => setType(r.type)} style={type === r.type ? { borderColor: '#2874F0' } : undefined}>
+        <Card key={r.type} onPress={() => setType(r.type)} style={type === r.type ? { borderColor: colors.primary } : undefined}>
           <Body style={{ fontWeight: '700' }}>{r.title}</Body><Muted>{r.description}</Muted>
         </Card>
       ))}
@@ -57,8 +59,8 @@ export default function ReportsExport() {
       {!jobs.data?.jobs?.length ? <Empty text="No reports yet" /> : jobs.data.jobs.map((j: any) => (
         <Card key={j.id}>
           <Row style={{ justifyContent: 'space-between' }}><Body style={{ fontWeight: '700', flex: 1 }}>{j.title ?? j.type}</Body><Chip label={j.status} tone={j.status === 'done' ? 'ok' : j.status === 'failed' ? 'danger' : 'warn'} /></Row>
-          <Muted>{String(j.format).toUpperCase()} · {new Date(j.created_at).toLocaleString()}{j.row_count != null ? ` · ${j.row_count} rows` : ''}</Muted>
-          {j.error ? <Muted style={{ color: '#D93A55' }}>{j.error}</Muted> : null}
+          <Muted>{String(j.format).toUpperCase()} · {when(j.created_at)}{j.row_count != null ? ` · ${j.row_count} rows` : ''}</Muted>
+          {j.error ? <Muted style={{ color: colors.danger }}>{j.error}</Muted> : null}
           {j.status === 'done' && <Button small variant="ghost" title="Download & share" loading={busyId === j.id} onPress={() => download(j)} />}
         </Card>
       ))}

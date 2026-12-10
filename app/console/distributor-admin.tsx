@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useGet, useSend } from '../../src/lib/hooks';
 import { Button, Card, Chip, ErrorBox, Field, H2, Loading, Muted, Row, Screen } from '../../src/ui/kit';
 import { PermissionToggles } from '../../src/ui/PermissionToggles';
+import { day } from '../../src/ui/OrderBits';
 
 /** Admin: a distributor's feature switches, extra subscription days, and the platform commission rate on its outside-network orders. */
 export default function DistributorAdmin() {
@@ -29,7 +30,7 @@ export default function DistributorAdmin() {
   });
   return (
     <Screen>
-      <Card><H2>{d.business_name}</H2><Muted>{d.owner_name} · {d.phone}</Muted><Muted>Subscription ends {new Date(d.subscription_ends_at).toLocaleDateString()}</Muted></Card>
+      <Card><H2>{d.business_name}</H2><Muted>{d.owner_name} · {d.phone}</Muted><Muted>Subscription ends {day(d.subscription_ends_at)}</Muted></Card>
       <H2>Features</H2>
       <Card><PermissionToggles catalog={catalog} value={perms} onChange={setPerms} /></Card>
       <H2>Extend subscription</H2>

@@ -6,6 +6,7 @@ import { mediaUrl } from '../../src/lib/api';
 import { useGet } from '../../src/lib/hooks';
 import { Body, Button, Card, Chip, Empty, ErrorBox, H2, Loading, Muted, Row, Screen } from '../../src/ui/kit';
 import { SearchBar } from '../../src/ui/SearchBar';
+import { when } from '../../src/ui/OrderBits';
 
 const LABEL: Record<string, string> = { branding: 'Branding', expiry_pickup: 'Expired goods taken back', return_pickup: 'Returned goods taken back' };
 
@@ -41,7 +42,7 @@ export default function FieldRecords() {
         q.data.logs.map((l: any) => (
           <Card key={l.id}>
             <Body style={{ fontWeight: '700' }}>{LABEL[l.kind] ?? l.kind}{l.title ? ` · ${l.title}` : ''}</Body>
-            <Muted>{l.shop_name} · by {l.employee_name} · {new Date(l.created_at).toLocaleString()}</Muted>
+            <Muted>{l.shop_name} · by {l.employee_name} · {when(l.created_at)}</Muted>
             {l.product_name ? <Muted>{l.product_name} × {l.qty}</Muted> : null}
             {l.note ? <Muted>{l.note}</Muted> : null}
             {l.photo_url ? <Image source={{ uri: mediaUrl(l.photo_url) ?? undefined }} style={{ width: '100%', height: 200, borderRadius: 8 }} resizeMode="cover" /> : null}

@@ -6,6 +6,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { fieldErrors, useGet, useSend } from '../../src/lib/hooks';
 import { useAuth } from '../../src/lib/auth';
 import { Body, Button, Card, Chip, Empty, ErrorBox, Field, H2, Loading, Muted, Row, Screen } from '../../src/ui/kit';
+import { when } from '../../src/ui/OrderBits';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -75,7 +76,7 @@ export default function Field_() {
         <H2>Visits this week</H2>
         {(visits.data?.visits ?? []).slice(0, 30).map((v: any) => (
           <Row key={v.id} style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
-            <Muted style={{ flex: 1 }}>{v.employee_name} → {v.shop_name} · {new Date(v.visited_at).toLocaleString()}</Muted>
+            <Muted style={{ flex: 1 }}>{v.employee_name} → {v.shop_name} · {when(v.visited_at)}</Muted>
             <Chip label={v.distance_m == null ? 'no GPS' : v.near ? 'on site' : `${Math.round(v.distance_m)} m away`} tone={v.near ? 'ok' : 'warn'} />
           </Row>
         ))}

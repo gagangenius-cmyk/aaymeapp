@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useGet } from '../../src/lib/hooks';
 import { Body, Button, Card, Chip, Empty, ErrorBox, H1, Loading, Muted, Row, Screen } from '../../src/ui/kit';
-import { statusLabel } from '../../src/ui/OrderBits';
+import { statusLabel, when } from '../../src/ui/OrderBits';
 
 const TONE: Record<string, 'ok' | 'warn' | 'danger' | undefined> = { open: 'warn', in_progress: undefined, waiting_customer: 'danger', resolved: 'ok', closed: undefined };
 
@@ -19,7 +19,7 @@ export default function SupportList() {
         q.data.tickets.map((t: any) => (
           <Card key={t.id} onPress={() => router.push({ pathname: '/support/[id]', params: { id: String(t.id) } })}>
             <Row style={{ justifyContent: 'space-between' }}><Body style={{ fontWeight: '700', flex: 1 }}>#{t.id} {t.subject}</Body><Chip label={statusLabel(t.status)} tone={TONE[t.status]} /></Row>
-            <Muted>{t.category} · {new Date(t.last_activity_at).toLocaleString()}</Muted>
+            <Muted>{t.category} · {when(t.last_activity_at)}</Muted>
           </Card>
         ))}
     </Screen>

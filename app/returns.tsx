@@ -3,6 +3,7 @@ import { Alert } from '../src/ui/alert';
 import { useAuth } from '../src/lib/auth';
 import { useGet, useSend } from '../src/lib/hooks';
 import { Body, Button, Card, Chip, Empty, ErrorBox, Field, H1, inr, Loading, Muted, Row, Screen, Toggle } from '../src/ui/kit';
+import { day } from '../src/ui/OrderBits';
 
 /** Returns: retailer sees their requests; distributor approves (credit note + optional restock) or rejects with a reason. */
 export default function Returns() {
@@ -24,7 +25,7 @@ export default function Returns() {
               <Body style={{ fontWeight: '700' }}>Return #{r.id} · order #{r.order_id}</Body>
               <Chip label={r.status} tone={r.status === 'approved' ? 'ok' : r.status === 'rejected' ? 'danger' : 'warn'} />
             </Row>
-            <Muted>{r.shop_name ?? r.business_name} · {inr(r.total)} · {new Date(r.created_at).toLocaleDateString()}</Muted>
+            <Muted>{r.shop_name ?? r.business_name} · {inr(r.total)} · {day(r.created_at)}</Muted>
             <Muted>Reason: {r.reason}</Muted>
             {r.items.map((i: any) => <Muted key={i.product_id}>• {i.name} × {i.qty}</Muted>)}
             {r.resolution_note ? <Muted>Distributor: {r.resolution_note}</Muted> : null}

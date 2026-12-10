@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useGet } from '../../src/lib/hooks';
 import { Body, Card, Chip, Empty, ErrorBox, inr, Loading, Muted, Row, Screen, Tabs } from '../../src/ui/kit';
+import { day } from '../../src/ui/OrderBits';
 
 const STATES: [string, string][] = [['active', 'Active'], ['expiring', 'Ending in 7 days'], ['expired', 'Expired'], ['all', 'All']];
 
@@ -16,7 +17,7 @@ export default function RetailerSubscriptions() {
           <Card key={s.id}>
             <Row style={{ justifyContent: 'space-between' }}><Body style={{ fontWeight: '700' }}>{s.shop_name ?? s.retailer_name}</Body><Chip label={s.active ? 'Active' : s.status === 'cancelled' ? 'Cancelled' : 'Expired'} tone={s.active ? 'ok' : 'danger'} /></Row>
             <Muted>{s.plan_name} · {inr(s.price)} · {s.phone}</Muted>
-            <Muted>{new Date(s.starts_at).toLocaleDateString()} to {new Date(s.ends_at).toLocaleDateString()}{s.sold_by ? ` · sold by ${s.sold_by}` : ''}</Muted>
+            <Muted>{day(s.starts_at)} to {day(s.ends_at)}{s.sold_by ? ` · sold by ${s.sold_by}` : ''}</Muted>
           </Card>
         ))}
     </Screen>

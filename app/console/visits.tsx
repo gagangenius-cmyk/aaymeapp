@@ -3,6 +3,7 @@ import { Linking } from 'react-native';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { api } from '../../src/lib/api';
 import { Body, Button, Card, Chip, Empty, ErrorBox, Field, Loading, Muted, Row, Screen, Tabs } from '../../src/ui/kit';
+import { when } from '../../src/ui/OrderBits';
 
 const RANGES: [number, string][] = [[7, '7 days'], [30, '30 days'], [90, '90 days']];
 
@@ -27,7 +28,7 @@ export default function VisitHistory() {
             {v.distance_m == null ? <Chip label="No location" /> : <Chip label={v.near ? 'At the shop' : `${Math.round(v.distance_m)} m away`} tone={v.near ? 'ok' : 'warn'} />}
           </Row>
           <Muted>{v.employee_name} · {v.distributor_name ?? 'Distributor'}</Muted>
-          <Muted>{new Date(v.visited_at).toLocaleString()}</Muted>
+          <Muted>{when(v.visited_at)}</Muted>
           {v.lat != null && v.lng != null && <Button small variant="ghost" title="Where it was scanned" onPress={() => Linking.openURL(`https://maps.google.com/?q=${v.lat},${v.lng}`)} />}
         </Card>
       ))}

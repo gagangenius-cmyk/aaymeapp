@@ -2,6 +2,7 @@ import React from 'react';
 import { useLocalSearchParams } from 'expo-router';
 import { useGet } from '../../src/lib/hooks';
 import { Body, Card, Chip, ErrorBox, H2, inr, Loading, Muted, Row, Screen } from '../../src/ui/kit';
+import { day } from '../../src/ui/OrderBits';
 
 /** One commission statement with every order entry it contains, so a payout can be checked line by line before it is paid. */
 export default function Settlement() {
@@ -23,7 +24,7 @@ export default function Settlement() {
       {s.entries.map((e: any) => (
         <Card key={e.id}>
           <Row style={{ justifyContent: 'space-between' }}><Body>Order #{e.order_id} · {e.kind}</Body><Body style={{ fontWeight: '700', color: Number(e.amount) < 0 ? '#22C55E' : undefined }}>{inr(e.amount)}</Body></Row>
-          <Muted>Basis {inr(e.basis)} · {e.mode === 'percent' ? `${e.value}%` : `₹${e.value}/unit`} · {new Date(e.at).toLocaleDateString()}</Muted>
+          <Muted>Basis {inr(e.basis)} · {e.mode === 'percent' ? `${e.value}%` : `₹${e.value}/unit`} · {day(e.at)}</Muted>
         </Card>
       ))}
     </Screen>

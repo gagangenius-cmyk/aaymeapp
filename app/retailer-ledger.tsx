@@ -7,6 +7,8 @@ import { useAuth } from '../src/lib/auth';
 import { useGet, useSend } from '../src/lib/hooks';
 import { Bills } from '../src/ui/Bills';
 import { Body, Button, Card, Chip, ErrorBox, Field, H2, inr, Loading, Muted, Row, Screen, Tabs } from '../src/ui/kit';
+import { when } from '../src/ui/OrderBits';
+import { BalanceCard, LedgerRow } from '../src/ui/Ledger';
 
 const NOTES = [2000, 500, 200, 100, 50, 20, 10, 5, 2, 1];
 const TYPES = [['payment_cash', 'Cash received'], ['credit_note', 'Credit note'], ['debit_note', 'Debit note']] as const;
@@ -51,7 +53,8 @@ export default function RetailerLedger() {
     <Screen onRefresh={st.refetch} refreshing={st.isRefetching}>
       <H2>{name ?? `Retailer #${rid}`}</H2>
       {st.isLoading ? <Loading /> : st.error ? <ErrorBox error={st.error} retry={st.refetch} /> : (<>
-        <Card><Muted>Balance due</Muted><H2>{inr(st.data.balance_due)}</H2></Card>
+        <BalanceCard due={st.data.balance_due} />
+        <H2>Record an entry</H2>
         <Card>
           <Tabs options={types} value={type} onChange={setType} />
           {type === 'payment_cash' && <Row><Chip label="Cash" active={mode === 'cash'} onPress={() => setMode('cash')} /><Chip label="UPI" active={mode === 'upi'} onPress={() => setMode('upi')} /></Row>}
@@ -69,16 +72,20 @@ export default function RetailerLedger() {
         </Card>
         <Bills query={{ retailer_id: rid }} />
         <H2>All entries</H2>
-        {st.data.transactions.map((t: any) => (
-          <Card key={t.id}>
-            <Row style={{ justifyContent: 'space-between' }}><Body style={{ fontWeight: '700' }}>{t.type.replace(/_/g, ' ')}</Body><Body>{inr(t.amount)}</Body></Row>
-            <Muted>{new Date(t.created_at).toLocaleString()} · balance {inr(t.balance_after)}{t.order_id ? ` · order #${t.order_id}` : ''}{t.payment_mode === 'upi' ? ` · UPI ${t.upi_ref ?? ''}` : t.payment_mode === 'cash' ? ' · cash' : ''}{t.receipt_no ? ` · receipt ${t.receipt_no}` : ''}{t.notes ? ` · ${t.notes}` : ''}</Muted>
-            {t.dispute && <Chip label={`Dispute ${t.dispute.status}: ${t.dispute.reason}`} tone="warn" />}
-            {role === 'distributor' && !t.reversal_of && t.type !== 'reversal' && t.type !== 'invoice' && (
-              <Button small variant="ghost" title="Reverse" onPress={() => Alert.alert('Reverse this entry?', 'A reversing entry is added; the original stays on record.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Reverse', style: 'destructive', onPress: () => reverse.mutate({ id: t.id }) }])} />
-            )}
+        {!!st.data.transactions.length && (
+          <Card style={{ gap: 0, paddingVertical: 4 }}>
+            {st.data.transactions.map((t: any, i: number) => (
+              <LedgerRow key={t.id} t={t} first={!i}
+                meta={`${when(t.created_at)}${t.order_id ? ` · order #${t.order_id}` : ''}${t.payment_mode === 'upi' ? ` · UPI ${t.upi_ref ?? ''}` : t.payment_mode === 'cash' ? ' · cash' : ''}${t.receipt_no ? ` · receipt ${t.receipt_no}` : ''}${t.notes ? ` · ${t.notes}` : ''}`}
+                footer={<>
+                  {t.dispute && <Chip label={`Dispute ${t.dispute.status}: ${t.dispute.reason}`} tone="warn" />}
+                  {role === 'distributor' && !t.reversal_of && t.type !== 'reversal' && t.type !== 'invoice' && (
+                    <Button small variant="ghost" title="Reverse" onPress={() => Alert.alert('Reverse this entry?', 'A reversing entry is added; the original stays on record.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Reverse', style: 'destructive', onPress: () => reverse.mutate({ id: t.id }) }])} />
+                  )}
+                </>} />
+            ))}
           </Card>
-        ))}
+        )}
       </>)}
     </Screen>
   );

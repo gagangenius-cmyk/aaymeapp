@@ -4,6 +4,8 @@ import { Stack } from 'expo-router';
 import { api } from '../../src/lib/api';
 import { fieldErrors, useGet, useSend } from '../../src/lib/hooks';
 import { Body, Button, Card, Chip, Field, H2, Muted, Row, Screen } from '../../src/ui/kit';
+import { day } from '../../src/ui/OrderBits';
+import { colors } from '../../src/lib/theme';
 
 type Audience = 'all' | 'pincodes' | 'retailers' | 'employee';
 
@@ -43,7 +45,7 @@ export default function Offers() {
 
   return (
     <Screen>
-      <Stack.Screen options={{ headerShown: true, title: 'Offers & notifications', headerStyle: { backgroundColor: '#2874F0' }, headerTintColor: '#fff' }} />
+      <Stack.Screen options={{ headerShown: true, title: 'Offers & notifications', headerStyle: { backgroundColor: colors.primary }, headerTintColor: '#fff' }} />
       <Field label="Title" value={f.title} onChangeText={(v) => setF({ ...f, title: v })} autoCapitalize="sentences" error={errors.title} />
       <Field label="Message" value={f.body} onChangeText={(v) => setF({ ...f, body: v })} multiline autoCapitalize="sentences" style={{ minHeight: 80 }} error={errors.body} />
       <Field label="Valid until (YYYY-MM-DD, optional)" value={f.valid_until} onChangeText={(v) => setF({ ...f, valid_until: v })} error={errors.valid_until} />
@@ -63,7 +65,7 @@ export default function Offers() {
 
       <H2>Sent recently</H2>
       {history.data?.announcements?.map((a: any) => (
-        <Card key={a.id}><Body style={{ fontWeight: '700' }}>{a.title}</Body><Muted>{a.audience} · {a.recipients} recipients · {new Date(a.created_at).toLocaleDateString()}</Muted></Card>
+        <Card key={a.id}><Body style={{ fontWeight: '700' }}>{a.title}</Body><Muted>{a.audience} · {a.recipients} recipients · {day(a.created_at)}</Muted></Card>
       ))}
     </Screen>
   );

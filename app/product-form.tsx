@@ -10,7 +10,8 @@ import { Select } from '../src/ui/Select';
 import { ProductHistory } from '../src/ui/ProductHistory';
 import { NewProductPhotos, PickedPhoto, ProductAudience, ProductBatches, ProductPhotos } from '../src/ui/ProductExtras';
 import { exclusive, inclusive } from '../src/lib/pricing';
-import { Button, Chip, Field, H2, Muted, Row, Screen, Toggle } from '../src/ui/kit';
+import { Button, Chip, Field, H2, Muted, Row, Screen, Toggle, Card, Body } from '../src/ui/kit';
+import { colors } from '../src/lib/theme';
 
 const GST = [0, 0.25, 3, 5, 12, 18, 28];
 const UNITS = ['pcs', 'kg', 'g', 'ltr', 'box', 'carton', 'pack'];
@@ -31,6 +32,7 @@ export default function ProductForm() {
   const [brandId, setBrandId] = useState<number | null>(null);
   const [tiers, setTiers] = useState<{ min_qty: string; price: string }[]>([]);
   const [stockDelta, setStockDelta] = useState('');
+  const [more, setMore] = useState(!!id);   // the optional product-page details stay folded away while adding
   const [specs, setSpecs] = useState<{ key: string; value: string }[]>([]);   // free-form specification table (Material: Cotton ...)
   const [scan, setScan] = useState(false);
   const [importImgs, setImportImgs] = useState<string[]>([]);   // a photo found by the barcode lookup, attached when the product is saved
@@ -145,6 +147,8 @@ export default function ProductForm() {
 
   return (
     <Screen>
+      <Card>
+      <H2>Basic details</H2>
       <Field label="Product name" value={f.name} onChangeText={set('name')} autoCapitalize="words" error={errors.name} />
       <Row>
         <Field label={incl ? 'Rate (incl. GST)' : 'Price (excl. GST)'} value={f.price} onChangeText={set('price')} keyboardType="decimal-pad" error={errors.price} style={{ minWidth: 140 }} />
@@ -154,24 +158,36 @@ export default function ProductForm() {
       {!!Number(f.price) && <Muted>{incl ? `Shops see ₹${inclusive(exclusive(f.price, Math.round(gst * 100)), Math.round(gst * 100)).toFixed(2)}: ₹${exclusive(f.price, Math.round(gst * 100)).toFixed(2)} + ${gst}% GST. The invoice shows the split.` : `Shops will see ₹${inclusive(f.price, Math.round(gst * 100)).toFixed(2)} (₹${Number(f.price).toFixed(2)} + ${gst}% GST).`}</Muted>}
       <Select label="Unit" value={f.unit} options={UNITS.map((u) => ({ value: u, label: u }))} onChange={(v) => set('unit')(String(v))} />
       <H2>GST %</H2><Row>{GST.map((g) => <Chip key={g} label={`${g}%`} active={gst === g} onPress={() => setGst(g)} />)}</Row>
-      {!!errors.gst_rate_bps && <Muted>{errors.gst_rate_bps}</Muted>}
+      {!!errors.gst_rate_bps && <Muted style={{ color: colors.danger }}>{errors.gst_rate_bps}</Muted>}
+      </Card>
+      <Card>
+      <H2>Stock</H2>
       <Row>
         <Field label="Min order qty" value={f.min_order_qty} onChangeText={set('min_order_qty')} keyboardType="number-pad" style={{ minWidth: 110 }} />
         <Field label="Low stock alert at" value={f.low_stock_threshold} onChangeText={set('low_stock_threshold')} keyboardType="number-pad" style={{ minWidth: 110 }} />
         {!id && <Field label="Opening stock" value={f.stock_qty} onChangeText={set('stock_qty')} keyboardType="number-pad" style={{ minWidth: 110 }} />}
       </Row>
+      </Card>
+      <Card>
+      <H2>Codes</H2>
       <Row>
         <Field label="SKU" value={f.sku} onChangeText={set('sku')} autoCapitalize="characters" error={errors.sku} style={{ minWidth: 140 }} />
         <Field label="Barcode" value={f.barcode} onChangeText={set('barcode')} error={errors.barcode} style={{ minWidth: 140 }} />
-        <Button small variant="ghost" title="Scan" onPress={() => setScan(true)} />
+        <Button small variant="ghost" title="Scan barcode" onPress={() => setScan(true)} />
         <Field label="HSN" value={f.hsn} onChangeText={set('hsn')} keyboardType="number-pad" error={errors.hsn} style={{ minWidth: 110 }} />
       </Row>
+      </Card>
+      <Card>
+      <H2>Variant & description</H2>
       <Row>
         <Field label="Variant group (e.g. Rice)" value={f.variant_group} onChangeText={set('variant_group')} style={{ minWidth: 150 }} />
         <Field label="Variant (e.g. 5 kg)" value={f.variant_label} onChangeText={set('variant_label')} style={{ minWidth: 120 }} />
       </Row>
       <Field label="Description" value={f.description} onChangeText={set('description')} multiline style={{ minHeight: 60 }} autoCapitalize="sentences" />
 
+      </Card>
+      <Card>
+      <H2>Category & brand</H2>
       {!!cats.length && (<>
         <Select label="Category" value={chain[0] ?? null} options={levels[0].map((c: any) => ({ value: c.id, label: c.name }))} placeholder="Choose a category" clearLabel="Clear category"
           onChange={(v) => { setCatId(v as number | null); if (v) setScanCategory(''); }} />
@@ -195,6 +211,8 @@ export default function ProductForm() {
         <Field label="Category name (if not in the list)" value={scanCategory} onChangeText={(v) => { setScanCategory(v); if (v) setCatId(null); }} autoCapitalize="words" style={{ minWidth: 150 }} />
       </Row>
 
+      </Card>
+      <Card>
       <H2>Quantity prices</H2>
       <Muted>Each break must be cheaper than the one before.</Muted>
       {tiers.map((t, n) => (
@@ -205,12 +223,15 @@ export default function ProductForm() {
         </Row>
       ))}
       {tiers.length < 5 && <Button small variant="ghost" title="Add quantity price" onPress={() => setTiers([...tiers, { min_qty: '', price: '' }])} />}
-      {!!errors.tiers && <Muted>{errors.tiers}</Muted>}
+      {!!errors.tiers && <Muted style={{ color: colors.danger }}>{errors.tiers}</Muted>}
+      </Card>
       <Scanner visible={scan} types={PRODUCT_CODES} title="Scan the product barcode" onClose={() => setScan(false)} onCode={onScanned} />
+      <Button variant="ghost" title={more ? 'Hide extra details' : 'More details (optional)'} onPress={() => setMore(!more)} />
+      {more && <Card>
       <H2>Product page details</H2>
       <Muted>What shoppers see on the product page: bullet points, specifications, size and delivery details.</Muted>
       <Field label="Highlights (one per line, up to 8)" value={f.highlights ?? ''} onChangeText={set('highlights')} multiline style={{ minHeight: 90, textAlignVertical: 'top' }} />
-      <Muted>Specifications</Muted>
+      <Body style={{ fontWeight: '700' }}>Specifications</Body>
       {specs.map((r, n) => (
         <Row key={n} style={{ flexWrap: 'nowrap' }}>
           <Field label="Name" value={r.key} onChangeText={(v) => setSpecs(specs.map((x, i) => (i === n ? { ...x, key: v } : x)))} style={{ minWidth: 110 }} />
@@ -235,6 +256,7 @@ export default function ProductForm() {
         <Field label="Return window (days)" value={f.return_days ?? ''} onChangeText={set('return_days')} keyboardType="number-pad" style={{ minWidth: 110 }} />
       </Row>
       <Field label="Search tags (comma separated)" value={f.tags ?? ''} onChangeText={set('tags')} autoCapitalize="none" />
+      </Card>}
       {!id && <NewProductPhotos photos={picked} onChange={setPicked} found={importImgs.slice(0, 5 - picked.length)} />}
       <Toggle label="Visible to retailers" value={active} onChange={setActive} />
       <Button title={id ? 'Save changes' : 'Add product'} onPress={submit} loading={save.isPending} />
@@ -243,11 +265,13 @@ export default function ProductForm() {
         <ProductPhotos productId={Number(id)} images={existing.data.images ?? []} />
         <ProductBatches productId={Number(id)} />
         <ProductAudience productId={Number(id)} />
-        <H2>Stock · {existing.data.stock_qty} on hand</H2>
+        <Card>
+        <H2>{`Stock · ${existing.data.stock_qty} on hand`}</H2>
         <Row>
           <Field label="Add (+) or remove (−)" value={stockDelta} onChangeText={setStockDelta} keyboardType="numbers-and-punctuation" style={{ minWidth: 150 }} />
           <Button small title="Update stock" disabled={!Number(stockDelta)} loading={stock.isPending} onPress={() => stock.mutate({ delta: Number(stockDelta), note: 'Adjusted in app' })} />
         </Row>
+        </Card>
         <ProductHistory productId={Number(id)} />
         <Button variant="ghost" title="Duplicate this product" loading={dup.isPending} onPress={() => dup.mutate({})} />
         <Button variant="danger" title="Delete product" onPress={() => Alert.alert('Delete product?', 'It will be removed from your catalog.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: () => del.mutate({}) }])} />

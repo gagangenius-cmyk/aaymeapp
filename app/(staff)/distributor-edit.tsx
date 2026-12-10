@@ -4,6 +4,8 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useGet, useSend } from '../../src/lib/hooks';
 import { Body, Button, Card, Chip, ErrorBox, H2, Loading, Muted, Row, Screen, Toggle } from '../../src/ui/kit';
 import { PermissionToggles } from '../../src/ui/PermissionToggles';
+import { day } from '../../src/ui/OrderBits';
+import { colors } from '../../src/lib/theme';
 
 /** Change a distributor this employee onboarded: feature switches (only grantable ones), extra days, on/off. */
 export default function DistributorEdit() {
@@ -33,8 +35,8 @@ export default function DistributorEdit() {
 
   return (
     <Screen>
-      <Stack.Screen options={{ headerShown: true, title: d.business_name, headerStyle: { backgroundColor: '#2874F0' }, headerTintColor: '#fff' }} />
-      <Card><Body>{d.owner_name} · {d.phone}</Body><Muted>Subscription ends {new Date(d.subscription_ends_at).toLocaleDateString()}</Muted></Card>
+      <Stack.Screen options={{ headerShown: true, title: d.business_name, headerStyle: { backgroundColor: colors.primary }, headerTintColor: '#fff' }} />
+      <Card><Body>{d.owner_name} · {d.phone}</Body><Muted>Subscription ends {day(d.subscription_ends_at)}</Muted></Card>
       <Toggle label="Account active" value={active} onChange={setActive} />
       <H2>Features</H2>
       <Card><PermissionToggles catalog={grantable} value={perms} onChange={setPerms} /></Card>

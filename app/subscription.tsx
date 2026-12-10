@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { api, newKey } from '../src/lib/api';
 import { useGet } from '../src/lib/hooks';
 import { Body, Button, Card, Chip, ErrorBox, Field, H2, inr, Loading, Muted, Row, Screen } from '../src/ui/kit';
+import { day } from '../src/ui/OrderBits';
 
 /** Distributor: subscription status and renewal (UPI with UTR, or an online payment link). The admin confirms UPI payments. */
 export default function Subscription() {
@@ -32,7 +33,7 @@ export default function Subscription() {
     <Screen onRefresh={q.refetch} refreshing={q.isRefetching}>
       <Card>
         <H2>Subscription</H2>
-        <Body>{s.ends_at ? `Ends ${new Date(s.ends_at).toLocaleDateString()}` : 'Status unavailable'}</Body>
+        <Body>{s.ends_at ? `Ends ${day(s.ends_at)}` : 'Status unavailable'}</Body>
         <Chip label={s.status === 'expired' ? 'Expired' : `${s.days_left} days left`} tone={s.status === 'expired' ? 'danger' : s.status === 'expiring' ? 'warn' : 'ok'} />
       </Card>
       {s.pending && <Card><H2>Payment awaiting confirmation</H2><Muted>{s.pending.plan_name} · {inr(s.pending.amount)} · UTR {s.pending.utr}</Muted></Card>}
@@ -46,7 +47,7 @@ export default function Subscription() {
         </Card>)}
         {s.pay_by_gateway && <Button variant="ghost" title="Pay online (card / netbanking)" onPress={() => pay('gateway')} loading={busy} disabled={!plan} />}
       </>)}
-      {s.history?.length > 0 && (<><H2>History</H2>{s.history.map((h: any) => <Muted key={h.id}>{new Date(h.created_at).toLocaleDateString()} · {h.plan_name} · {inr(h.amount)} · {h.status}</Muted>)}</>)}
+      {s.history?.length > 0 && (<><H2>History</H2>{s.history.map((h: any) => <Muted key={h.id}>{day(h.created_at)} · {h.plan_name} · {inr(h.amount)} · {h.status}</Muted>)}</>)}
     </Screen>
   );
 }

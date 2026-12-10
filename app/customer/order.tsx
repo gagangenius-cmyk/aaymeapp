@@ -4,7 +4,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useGet, useSend } from '../../src/lib/hooks';
 import { Alert } from '../../src/ui/alert';
 import { Body, Button, Card, Chip, ErrorBox, H2, inr, Loading, Muted, Row, Screen } from '../../src/ui/kit';
-import { statusLabel } from '../../src/ui/OrderBits';
+import { statusLabel, when } from '../../src/ui/OrderBits';
 
 const TONE: Record<string, 'ok' | 'warn' | 'danger' | undefined> = { placed: 'warn', delivered: 'ok', cancelled: 'danger', rejected: 'danger' };
 
@@ -21,7 +21,7 @@ export default function CustomerOrder() {
       <Card>
         <Row style={{ justifyContent: 'space-between' }}><H2>Order #{o.id}</H2><Chip label={statusLabel(o.status)} tone={TONE[o.status]} /></Row>
         <Muted>{o.store_name}</Muted>
-        <Muted>{new Date(o.created_at).toLocaleString()}</Muted>
+        <Muted>{when(o.created_at)}</Muted>
         <Body style={{ fontWeight: '800', fontSize: 22 }}>{inr(o.total)}</Body>
         <Muted>{o.payment_method === 'cod' ? 'Cash on delivery' : 'UPI'} · {o.payment_status === 'paid' ? 'paid' : 'payment pending'}</Muted>
         {!!o.delivery_address && <Muted>Deliver to: {o.delivery_address}</Muted>}

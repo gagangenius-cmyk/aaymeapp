@@ -5,6 +5,8 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useGet, useSend } from '../../src/lib/hooks';
 import { Alert } from '../../src/ui/alert';
 import { Body, Button, Card, Chip, ErrorBox, H2, inr, Loading, Muted, Row, Screen } from '../../src/ui/kit';
+import { when } from '../../src/ui/OrderBits';
+import { colors } from '../../src/lib/theme';
 
 /** The bill: the store, every item, the total and (for UPI) a QR the customer scans to pay straight into the shop's account. */
 export default function Bill() {
@@ -17,7 +19,7 @@ export default function Bill() {
   const b = q.data;
   if (q.isLoading) return <Screen><Loading /></Screen>;
   if (q.error) return <Screen><ErrorBox error={q.error} retry={q.refetch} /></Screen>;
-  const text = [`${b.store.name}`, b.store.address ?? '', `Bill ${b.bill_no}`, new Date(b.created_at).toLocaleString(), '',
+  const text = [`${b.store.name}`, b.store.address ?? '', `Bill ${b.bill_no}`, when(b.created_at), '',
     ...b.items.map((i: any) => `${i.name} × ${i.qty}  ${inr(i.line_total)}`), '', Number(b.discount) ? `Discount −${inr(b.discount)}` : '', `Total ${inr(b.total)}`, `Paid by ${b.payment_method.toUpperCase()}`].filter((x, i, a) => x || (a[i - 1] && a[i + 1])).join('\n');
   return (
     <Screen>
@@ -26,7 +28,7 @@ export default function Bill() {
         {!!b.store.address && <Muted>{b.store.address}{b.store.pincode ? `, ${b.store.pincode}` : ''}</Muted>}
         {!!b.store.phone && <Muted>{b.store.phone}</Muted>}
         <Row style={{ justifyContent: 'space-between' }}><Body style={{ fontWeight: '800' }}>Bill {b.bill_no}</Body>{b.status === 'cancelled' && <Chip label="Cancelled" tone="danger" />}</Row>
-        <Muted>{new Date(b.created_at).toLocaleString()}{b.customer_name ? ` · ${b.customer_name}` : ''}</Muted>
+        <Muted>{when(b.created_at)}{b.customer_name ? ` · ${b.customer_name}` : ''}</Muted>
         {b.items.map((i: any) => <Row key={i.id} style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}><Body style={{ flex: 1 }}>{i.name} × {i.qty}</Body><Body>{inr(i.line_total)}</Body></Row>)}
         <View style={{ height: 1, backgroundColor: '#E1E7EF', marginVertical: 4 }} />
         <Row style={{ justifyContent: 'space-between' }}><Muted>Items</Muted><Body>{inr(b.subtotal)}</Body></Row>
@@ -41,7 +43,7 @@ export default function Bill() {
           <Muted>The money goes straight into your bank account.</Muted>
         </Card>
       )}
-      {b.payment_method === 'upi' && !b.upi_qr_text && <Muted style={{ color: '#C77700' }}>Add your UPI id in Store settings to show a payment QR on UPI bills.</Muted>}
+      {b.payment_method === 'upi' && !b.upi_qr_text && <Muted style={{ color: colors.warn }}>Add your UPI id in Store settings to show a payment QR on UPI bills.</Muted>}
       <Row>
         <Button small title="Share bill" onPress={() => Share.share({ message: text })} />
         {b.payment_status !== 'paid' && b.status !== 'cancelled' && <Button small variant="ghost" title="Mark paid" loading={paid.isPending} onPress={() => paid.mutate({})} />}

@@ -3,7 +3,7 @@ import { Alert } from '../../src/ui/alert';
 import { useGet, useSend } from '../../src/lib/hooks';
 import { Body, Button, Card, Chip, Empty, ErrorBox, inr, Loading, Muted, Row, Screen } from '../../src/ui/kit';
 import { PromptModal, usePrompt } from '../../src/ui/PromptModal';
-import { StatusFilter } from '../../src/ui/OrderBits';
+import { StatusFilter, when } from '../../src/ui/OrderBits';
 
 const FILTERS = ['pending', 'confirmed', 'rejected', 'all'];
 
@@ -22,7 +22,7 @@ export default function SubPayments() {
           <Card key={p.id}>
             <Row style={{ justifyContent: 'space-between' }}><Body style={{ fontWeight: '700' }}>{p.business_name}</Body><Chip label={p.status} tone={p.status === 'confirmed' ? 'ok' : p.status === 'pending' ? 'warn' : 'danger'} /></Row>
             <Muted>{p.plan_name} · {p.days} days · {inr(p.amount)} · {p.method.toUpperCase()}</Muted>
-            <Muted>UTR {p.utr ?? '-'} · {new Date(p.created_at).toLocaleString()}</Muted>
+            <Muted>UTR {p.utr ?? '-'} · {when(p.created_at)}</Muted>
             {p.status === 'pending' && p.method === 'upi' && (
               <Row>
                 <Button small title="Confirm" onPress={() => Alert.alert('Confirm payment?', `${inr(p.amount)} · UTR ${p.utr}\nThis extends ${p.business_name} by ${p.days} days.`, [{ text: 'Back', style: 'cancel' }, { text: 'Confirm', onPress: () => confirm.mutate({ id: p.id }) }])} />

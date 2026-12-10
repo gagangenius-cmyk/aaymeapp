@@ -1,6 +1,8 @@
 import React from 'react';
 import { useGet } from '../lib/hooks';
 import { Body, Card, Chip, H2, inr, Muted, Row } from './kit';
+import { day } from './OrderBits';
+import { colors } from '../lib/theme';
 
 const TONE: Record<string, 'ok' | 'warn' | 'danger' | undefined> = { paid: 'ok', open: 'warn', partial: 'warn', overdue: 'danger', cancelled: undefined };
 
@@ -14,7 +16,7 @@ export function Bills({ query }: { query: { distributor_id?: number; retailer_id
     <Card>
       <Row style={{ justifyContent: 'space-between' }}><Muted>Invoiced</Muted><Body>{inr(t.invoiced)}</Body></Row>
       <Row style={{ justifyContent: 'space-between' }}><Muted>Received</Muted><Body>{inr(t.received)}</Body></Row>
-      <Row style={{ justifyContent: 'space-between' }}><Muted>Outstanding</Muted><Body style={{ color: '#C77700', fontWeight: '700' }}>{inr(t.outstanding)}</Body></Row>
+      <Row style={{ justifyContent: 'space-between' }}><Muted>Outstanding</Muted><Body style={{ color: colors.warn, fontWeight: '700' }}>{inr(t.outstanding)}</Body></Row>
       {Number(t.advance) > 0 && <Row style={{ justifyContent: 'space-between' }}><Muted>Advance paid</Muted><Body>{inr(t.advance)}</Body></Row>}
     </Card>
     {q.data.invoices.map((b: any) => {
@@ -25,7 +27,7 @@ export function Bills({ query }: { query: { distributor_id?: number; retailer_id
             <Body style={{ fontWeight: '700' }}>{b.invoice_no ?? `Order #${b.order_id}`}</Body>
             <Chip label={late ? `overdue ${b.days_overdue}d` : b.status} tone={late ? 'danger' : TONE[b.status]} />
           </Row>
-          <Muted>{new Date(b.date).toLocaleDateString()}{b.due_date ? ` · due ${new Date(b.due_date).toLocaleDateString()}` : ''}</Muted>
+          <Muted>{day(b.date)}{b.due_date ? ` · due ${day(b.due_date)}` : ''}</Muted>
           <Muted>Amount {inr(b.amount)} · paid {inr(b.paid)} · due {inr(b.outstanding)}</Muted>
         </Card>
       );

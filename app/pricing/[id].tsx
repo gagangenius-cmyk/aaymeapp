@@ -5,6 +5,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useGet, useSend } from '../../src/lib/hooks';
 import { api } from '../../src/lib/api';
 import { Body, Button, Card, Chip, ErrorBox, Field, H2, inr, Loading, Muted, Row, Screen, Toggle } from '../../src/ui/kit';
+import { when } from '../../src/ui/OrderBits';
 
 /** One price list: who it applies to, and the price (fixed or % off) per product and quantity. */
 export default function PriceListDetail() {
@@ -86,7 +87,7 @@ export default function PriceListDetail() {
       </Card>
 
       <H2>History</H2>
-      {hist.data?.entries.slice(0, 10).map((h: any) => <Muted key={h.id}>{new Date(h.at).toLocaleString()} · {h.action}</Muted>)}
+      {hist.data?.entries.slice(0, 10).map((h: any) => <Muted key={h.id}>{when(h.at)} · {h.action}</Muted>)}
       <Button variant="danger" title="Delete list" onPress={() => Alert.alert('Delete price list?', l.name, [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: () => del.mutate({}) }])} />
     </Screen>
   );

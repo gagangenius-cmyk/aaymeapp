@@ -44,3 +44,9 @@ export function StatusFilter({ options, value, onChange }: { options: string[]; 
 }
 
 export const OrderMeta = ({ children }: { children: React.ReactNode }) => <Text style={{ color: colors.muted, fontSize: 13 }} numberOfLines={1}>{children}</Text>;
+
+/** "6 Dec 2026" — a date without the time. */
+export function day(iso: string | Date) {
+  const d = new Date(iso);
+  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+}

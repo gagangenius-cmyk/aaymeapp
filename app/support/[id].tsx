@@ -7,7 +7,7 @@ import { colors } from '../../src/lib/theme';
 import { useGet, useSend } from '../../src/lib/hooks';
 import { TicketFiles } from '../../src/ui/TicketFiles';
 import { Body, Button, Card, Chip, ErrorBox, Field, H2, Loading, Muted, Row, Screen } from '../../src/ui/kit';
-import { statusLabel } from '../../src/ui/OrderBits';
+import { statusLabel, when } from '../../src/ui/OrderBits';
 
 export default function Ticket() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -30,7 +30,7 @@ export default function Ticket() {
       </Card>
       {q.data.messages.map((m: any) => (
         <View key={m.id} style={{ alignSelf: m.side === 'customer' ? 'flex-end' : 'flex-start', maxWidth: '85%', backgroundColor: m.side === 'customer' ? colors.blue + '55' : colors.surface2, borderRadius: 14, padding: 10, gap: 2 }}>
-          <Muted>{m.author ?? m.side} · {new Date(m.at).toLocaleString()}</Muted><Body>{m.body}</Body>
+          <Muted>{m.author ?? m.side} · {when(m.at)}</Muted><Body>{m.body}</Body>
         </View>
       ))}
       <TicketFiles ticketId={t.id} attachments={q.data.attachments ?? []} canAdd={t.can_reply} refreshKeys={[`/support/tickets/${id}`]} />

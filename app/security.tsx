@@ -8,6 +8,7 @@ import { useGet, useSend } from '../src/lib/hooks';
 import { appLock } from '../src/ui/AppLock';
 import { Toggle } from '../src/ui/kit';
 import { Body, Button, Card, Chip, ErrorBox, Field, H2, Loading, Muted, Row, Screen } from '../src/ui/kit';
+import { when } from '../src/ui/OrderBits';
 
 /** Account security for every role: email verification, signed-in devices, sign-in history, data export, account deletion. */
 export default function Security() {
@@ -65,7 +66,7 @@ export default function Security() {
       {sessions.data?.sessions.map((s: any, i: number) => (
         <Card key={s.id}>
           <Body>{s.device ?? 'Unknown device'}{i === 0 ? ' (most recent)' : ''}</Body>
-          <Muted>{s.ip ?? ''} · last active {new Date(s.last_active_at).toLocaleString()}</Muted>
+          <Muted>{s.ip ?? ''} · last active {when(s.last_active_at)}</Muted>
           <Button small variant="danger" title="Sign out this device" onPress={() => revoke.mutate({ id: s.id })} />
         </Card>
       ))}
@@ -73,7 +74,7 @@ export default function Security() {
 
       <H2>Recent sign-ins</H2>
       {history.data?.entries.slice(0, 10).map((h: any) => (
-        <Row key={h.id} style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}><Muted>{new Date(h.at).toLocaleString()} · {h.ip ?? ''}</Muted><Chip label={h.ok ? 'OK' : h.event.replace('auth.', '').replace(/_/g, ' ')} tone={h.ok ? 'ok' : 'danger'} /></Row>
+        <Row key={h.id} style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}><Muted>{when(h.at)} · {h.ip ?? ''}</Muted><Chip label={h.ok ? 'OK' : h.event.replace('auth.', '').replace(/_/g, ' ')} tone={h.ok ? 'ok' : 'danger'} /></Row>
       ))}
 
       <H2>Your data</H2>

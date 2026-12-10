@@ -7,7 +7,7 @@ import { useGet, useSend } from '../../src/lib/hooks';
 import { TicketFiles } from '../../src/ui/TicketFiles';
 import { Body, Button, Card, Chip, ErrorBox, Field, H2, Loading, Muted, Row, Screen, Toggle } from '../../src/ui/kit';
 import { PromptModal, usePrompt } from '../../src/ui/PromptModal';
-import { statusLabel } from '../../src/ui/OrderBits';
+import { statusLabel, when } from '../../src/ui/OrderBits';
 
 const PRIORITIES = ['low', 'normal', 'high', 'urgent'];
 
@@ -49,7 +49,7 @@ export default function DeskTicket() {
       </Card>
       {q.data.messages.map((m: any) => (
         <View key={m.id} style={{ alignSelf: m.side === 'staff' ? 'flex-end' : 'flex-start', maxWidth: '88%', borderRadius: 14, padding: 10, gap: 2, backgroundColor: m.kind === 'internal' ? '#FFF1CC' : m.side === 'staff' ? colors.blue + '55' : colors.surface2 }}>
-          <Muted>{m.kind === 'internal' ? 'Internal · ' : ''}{m.author ?? m.side} · {new Date(m.at).toLocaleString()}</Muted><Body>{m.body}</Body>
+          <Muted>{m.kind === 'internal' ? 'Internal · ' : ''}{m.author ?? m.side} · {when(m.at)}</Muted><Body>{m.body}</Body>
         </View>
       ))}
       <TicketFiles ticketId={t.id} attachments={q.data.attachments ?? []} canAdd={!done} refreshKeys={[`/support/desk/tickets/${id}`]} />

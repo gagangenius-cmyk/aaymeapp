@@ -3,6 +3,7 @@ import { fieldErrors, useGet, useSend } from '../../src/lib/hooks';
 import { Alert } from '../../src/ui/alert';
 import { PromptModal, usePrompt } from '../../src/ui/PromptModal';
 import { Body, Button, Card, Chip, Empty, ErrorBox, Field, H2, inr, Loading, Muted, Row, Screen, Stat, Toggle, Tabs } from '../../src/ui/kit';
+import { when, day } from '../../src/ui/OrderBits';
 
 type Tab = 'overview' | 'rates' | 'dues' | 'payouts' | 'owners';
 const TABS: [Tab, string][] = [['overview', 'Overview'], ['rates', 'Rates'], ['dues', 'Dues to check'], ['payouts', 'Payouts'], ['owners', 'Customer owner']];
@@ -100,7 +101,7 @@ function Dues() {
   return q.data.payments.map((p: any) => (
     <Card key={p.id}>
       <Row style={{ justifyContent: 'space-between' }}><Body style={{ fontWeight: '700' }}>{p.seller_store}</Body><Body style={{ fontWeight: '700' }}>{inr(p.amount)}</Body></Row>
-      <Muted>UTR {p.utr} · {new Date(p.created_at).toLocaleString()}</Muted>
+      <Muted>UTR {p.utr} · {when(p.created_at)}</Muted>
       <Muted>Confirm only after you see this money in the company account.</Muted>
       <Row>
         <Button small title="Confirm" onPress={() => Alert.alert('Confirm payment', `${inr(p.amount)} · UTR ${p.utr}`, [{ text: 'Back', style: 'cancel' }, { text: 'Confirm', onPress: () => decide.mutate({ id: p.id, d: 'confirm' }) }])} />
@@ -145,7 +146,7 @@ function Owners() {
       <Card>
         <H2>{q.data.customer.name}</H2>
         <Muted>{q.data.owner ? `Owner: ${q.data.owner.store} (${q.data.owner.source.replace(/_/g, ' ')})` : 'No owner yet'}</Muted>
-        {q.data.history.map((h: any, i: number) => <Muted key={i}>{new Date(h.at).toLocaleDateString()}: {h.from ?? 'none'} → {h.to} · {h.reason}</Muted>)}
+        {q.data.history.map((h: any, i: number) => <Muted key={i}>{day(h.at)}: {h.from ?? 'none'} → {h.to} · {h.reason}</Muted>)}
         <Field label="New owner store code" value={code} onChangeText={setCode} autoCapitalize="characters" />
         <Field label="Reason (kept on record)" value={reason} onChangeText={setReason} />
         <Button title="Change owner" loading={move.isPending} disabled={code.trim().length < 4 || reason.trim().length < 5}
