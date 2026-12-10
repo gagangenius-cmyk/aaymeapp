@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { BANNER_ASPECT, BANNER_HINT, BANNER_RATIO } from '../lib/banner';
 import { Image, Linking } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useQueryClient } from '@tanstack/react-query';
@@ -36,7 +37,7 @@ export function BannerManager({ admin }: { admin?: boolean }) {
   const pick = async () => {
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!perm.granted) { Alert.alert('Permission needed', 'Allow access to add a photo.'); return null; }
-    const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.7, allowsEditing: true, aspect: [2, 1], exif: false });
+    const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.7, allowsEditing: true, aspect: BANNER_ASPECT, exif: false });
     return r.canceled ? null : r.assets[0];
   };
   const upload = (id: number, img: ImagePicker.ImagePickerAsset) => uploadRaw(`/ads/${id}/image`, img.uri, imageMime(img.mimeType));
@@ -66,9 +67,9 @@ export function BannerManager({ admin }: { admin?: boolean }) {
           <Muted>A full pincode, or its first digits for a bigger area, separated by commas.</Muted>
           <Field label="Starts (YYYY-MM-DD)" value={f.starts_on ?? ''} onChangeText={set('starts_on')} maxLength={10} />
           {admin && <Field label="Ends (YYYY-MM-DD)" value={f.ends_on ?? ''} onChangeText={set('ends_on')} maxLength={10} />}
-          {!!image && <Image source={{ uri: image.uri }} resizeMode="cover" style={{ width: '100%', aspectRatio: 2 }} />}
+          {!!image && <Image source={{ uri: image.uri }} resizeMode="cover" style={{ width: '100%', aspectRatio: BANNER_RATIO, borderRadius: 16 }} />}
           <Button small variant="ghost" title={image ? 'Change banner' : 'Add banner picture'} onPress={async () => { const i = await pick(); if (i) setImage(i); }} />
-          <Muted>A wide picture (2:1), for example 1200 x 600, fills the banner best.</Muted>
+          <Muted>{BANNER_HINT}</Muted>
           <Button title="Save banner" onPress={create} loading={busy} disabled={(f.title ?? '').trim().length < 2 || !image || (!admin && !planId)} />
         </Card>
       )}
@@ -93,7 +94,7 @@ export function BannerManager({ admin }: { admin?: boolean }) {
       <H2>{admin ? 'All banners' : 'My banners'}</H2>
       {!list.data.banners.length ? <Empty text="No banners yet" /> : list.data.banners.map((b: any) => (
         <Card key={b.id}>
-          {!!b.image_url && <Image source={{ uri: mediaUrl(b.image_url)! }} resizeMode="cover" style={{ width: '100%', aspectRatio: 2 }} />}
+          {!!b.image_url && <Image source={{ uri: mediaUrl(b.image_url)! }} resizeMode="cover" style={{ width: '100%', aspectRatio: BANNER_RATIO, borderRadius: 16 }} />}
           <Row style={{ justifyContent: 'space-between' }}><Body style={{ fontWeight: '800', flex: 1 }}>{b.title}</Body><Chip label={STATUS[b.status][0]} tone={STATUS[b.status][1]} /></Row>
           <Muted>{POSITIONS.find(([k]) => k === b.position)?.[1]} · {b.pincodes ?? 'All India'}{b.starts_on ? ` · ${b.starts_on} to ${b.ends_on ?? 'open'}` : ''}</Muted>
           {admin && <Muted>{b.retailer_name ? `${b.retailer_name} · ${b.plan_name} · ${inr(b.price)}${b.payment_ref ? ` · Ref ${b.payment_ref}` : ''}` : 'Company banner'}</Muted>}
