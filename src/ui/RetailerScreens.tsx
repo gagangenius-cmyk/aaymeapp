@@ -103,7 +103,9 @@ export function RetailerForm() {
       qc.invalidateQueries({ queryKey: ['/distributor/retailers'] });
       qc.invalidateQueries({ queryKey: ['/store-helper/retailers'] });
       // straight on to the shop photo: customers see it at the top of this store in their app
-      router.replace({ pathname: '/store-photos', params: { retailer_id: String(r.id), created: '1' } });
+      // the retailers list goes underneath, so Back (or Done) from the photo screen lands there instead of closing the app
+      router.replace((role === 'employee' ? '/(employee)/retailers' : '/(distributor)/retailers') as any);
+      router.push({ pathname: '/store-photos', params: { retailer_id: String(r.id), created: '1' } });
     } catch (e: any) { setErrors({ ...fieldErrors(e), _: e.message }); } finally { setBusy(false); }
   }
 

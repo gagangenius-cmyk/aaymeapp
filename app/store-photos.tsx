@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
+import { BANNER_ASPECT, BANNER_HINT, BANNER_RATIO } from '../src/lib/banner';
 import { Image } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { goBack } from '../src/lib/nav';
 import { useQueryClient } from '@tanstack/react-query';
 import { imageMime, mediaUrl, uploadRaw } from '../src/lib/api';
 import { useGet } from '../src/lib/hooks';
@@ -19,12 +21,13 @@ export default function StorePhotosForRetailer() {
   const key = `/store-helper/${rid}`;
   const q = useGet<any>(key);
   const qc = useQueryClient();
+  const router = useRouter();
   const [open, setOpen] = useState<number | null>(null);
   const [find, setFind] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
 
   async function banner(kind: 'offers' | 'banners', id: number) {
-    const img = await pickPicture(false, [2, 1]); if (!img) return;
+    const img = await pickPicture(false, BANNER_ASPECT); if (!img) return;
     setBusy(`${kind}${id}`);
     try { await uploadRaw(`${key}/${kind}/${id}/image`, img.uri, imageMime(img.mimeType)); qc.invalidateQueries({ queryKey: [key] }); }
     catch (e: any) { Alert.alert('Picture not added', e.message); } finally { setBusy(null); }
@@ -43,6 +46,10 @@ export default function StorePhotosForRetailer() {
       <Muted>{[store.address, store.pincode].filter(Boolean).join(', ')}{store.code ? ` · Store code ${store.code}` : ''}</Muted>
       {created === '1' && <Card><Body style={{ fontWeight: '700' }}>Retailer created</Body><Muted>Add the shop photo now: take it with the camera or choose from the gallery. The first photo is the cover customers see.</Muted></Card>}
       <Card><ShopPhotos photos={store.photos} path={`${key}/photo`} refreshKey={key} /></Card>
+      {created === '1' && <>
+        <Muted>Photos are saved as soon as you add them. There is nothing more to submit.</Muted>
+        <Button title="Done" onPress={() => goBack(router)} />
+      </>}
 
       <H2>{`Products (${products.length})`}</H2>
       {missing > 0 && <Muted>{`${missing} without a photo (shown first)`}</Muted>}
@@ -67,7 +74,7 @@ export default function StorePhotosForRetailer() {
       {!offers.length ? <Empty text="No offers yet. The retailer creates offers; you can add their banner pictures here." /> : offers.map((o: any) => (
         <Card key={o.id}>
           <Row style={{ justifyContent: 'space-between' }}><Body style={{ fontWeight: '700', flex: 1 }}>{o.title}</Body><Chip label={o.is_active ? 'Showing' : 'Hidden'} tone={o.is_active ? 'ok' : 'danger'} /></Row>
-          {!!o.image_url && <Image source={{ uri: mediaUrl(o.image_url)! }} resizeMode="contain" style={{ width: '100%', aspectRatio: 2 }} />}
+          {!!o.image_url && <Image source={{ uri: mediaUrl(o.image_url)! }} resizeMode="cover" style={{ width: '100%', aspectRatio: BANNER_RATIO, borderRadius: 16 }} />}
           <Button small variant="ghost" title={o.image_url ? 'Change banner' : 'Add banner picture'} loading={busy === `offers${o.id}`} onPress={() => banner('offers', o.id)} />
         </Card>
       ))}
@@ -76,12 +83,13 @@ export default function StorePhotosForRetailer() {
       {banners.map((a: any) => (
         <Card key={a.id}>
           <Row style={{ justifyContent: 'space-between' }}><Body style={{ fontWeight: '700', flex: 1 }}>{a.title}</Body><Chip label={a.status} /></Row>
-          {!!a.image_url && <Image source={{ uri: mediaUrl(a.image_url)! }} resizeMode="contain" style={{ width: '100%', aspectRatio: 2 }} />}
+          {!!a.image_url && <Image source={{ uri: mediaUrl(a.image_url)! }} resizeMode="cover" style={{ width: '100%', aspectRatio: BANNER_RATIO, borderRadius: 16 }} />}
           {a.can_change ? <Button small variant="ghost" title={a.image_url ? 'Change banner' : 'Add banner picture'} loading={busy === `banners${a.id}`} onPress={() => banner('banners', a.id)} />
             : <Muted>Already sent for approval: the picture cannot change now.</Muted>}
         </Card>
       ))}
-      <Muted>A wide picture (2:1), for example 1200 x 600, fills a banner best.</Muted>
+      <Muted>{BANNER_HINT}</Muted>
+      <Button title="Done" onPress={() => goBack(router)} />
     </Screen>
   );
 }
