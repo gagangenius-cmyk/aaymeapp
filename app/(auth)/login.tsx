@@ -46,7 +46,7 @@ export default function Login() {
     setBusy(true); setMsg(null);
     try {
       await api('/auth/otp/request', { auth: false, body: { identifier: identifier.trim(), purpose: 'login' } });
-      setNeedCode(true); setMsg({ text: 'If the account has an email, a 6-digit code was sent to it.', ok: true });
+      setNeedCode(true); setMsg({ text: 'A 6-digit code was sent by SMS to the mobile on the account (and to its email, if it has one).', ok: true });
     } catch (e) { fail(e); } finally { setBusy(false); }
   }
 
@@ -57,7 +57,7 @@ export default function Login() {
   }
 
   const primary = mode === 'password' ? submitPassword : needCode ? verifyOtp : requestOtp;
-  const primaryTitle = mode === 'password' ? (needCode ? 'Verify & sign in' : 'Sign in') : needCode ? 'Verify code' : 'Email me a code';
+  const primaryTitle = mode === 'password' ? (needCode ? 'Verify & sign in' : 'Sign in') : needCode ? 'Verify code' : 'Send me a code';
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -66,7 +66,7 @@ export default function Login() {
         <ScrollView contentContainerStyle={{ padding: 24, gap: 14, flexGrow: 1, justifyContent: 'center' }} keyboardShouldPersistTaps="handled">
           <FloatingLogo />
           <Animated.View entering={FadeInDown.delay(150).duration(450)} layout={LinearTransition.springify()} style={{ gap: 14 }}>
-          <Field label={mode === 'password' ? 'Phone' : 'Email or phone'} value={identifier} onChangeText={setIdentifier} keyboardType={mode === 'password' ? 'phone-pad' : 'default'} placeholder={mode === 'password' ? '10-digit mobile number' : 'you@company.com'} />
+          <Field label={mode === 'password' ? 'Phone' : 'Mobile number or email'} value={identifier} onChangeText={setIdentifier} keyboardType={mode === 'password' ? 'phone-pad' : 'default'} placeholder={mode === 'password' ? '10-digit mobile number' : '10-digit mobile or you@example.com'} />
           {mode === 'password' && <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry placeholder="Your password" />}
           {needCode && <Field label="6-digit code" value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={6} />}
           {msg && <Notice tone={msg.ok ? 'info' : 'danger'}>{msg.text}</Notice>}
@@ -74,7 +74,7 @@ export default function Login() {
           <Animated.View entering={FadeInDown.delay(260).duration(450)} style={{ gap: 14 }}>
           <Button title={primaryTitle} onPress={primary} loading={busy} />
           {mode === 'password' && <Link href="/(auth)/forgot-password" style={{ color: colors.cyan, fontWeight: '700', textAlign: 'center' }}>Forgot password?</Link>}
-          <Button variant="ghost" title={mode === 'password' ? 'Use an emailed code instead' : 'Use password instead'} onPress={() => { setMode(mode === 'password' ? 'otp' : 'password'); setNeedCode(false); setCode(''); setMsg(null); }} />
+          <Button variant="ghost" title={mode === 'password' ? 'Sign in with an OTP instead' : 'Use password instead'} onPress={() => { setMode(mode === 'password' ? 'otp' : 'password'); setNeedCode(false); setCode(''); setMsg(null); }} />
           </Animated.View>
           <Animated.View entering={FadeInDown.delay(380).duration(450)} style={{ alignItems: 'center', marginTop: 8 }}>
             <Muted>New retailer or distributor?</Muted>

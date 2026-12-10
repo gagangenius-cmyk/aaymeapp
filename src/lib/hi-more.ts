@@ -661,4 +661,10 @@ export const HI_MORE: Record<string, string> = {
   "The store could not take this order.": "स्टोर यह ऑर्डर नहीं ले सका।",
   "Or search by name (2+ letters)": "या नाम से खोजें (2+ अक्षर)",
   "Clear bill": "बिल साफ़ करें",
+  "Send me a code": "मुझे कोड भेजें",
+  "Sign in with an OTP instead": "इसके बजाय OTP से साइन इन करें",
+  "A 6-digit code was sent by SMS to the mobile on the account (and to its email, if it has one).": "अकाउंट वाले मोबाइल पर SMS से 6 अंकों का कोड भेजा गया है (और ईमेल पर भी, अगर है)।",
+  "A 6-digit code was sent by SMS to the mobile on this account (and to its email, if it has one).": "इस अकाउंट वाले मोबाइल पर SMS से 6 अंकों का कोड भेजा गया है (और ईमेल पर भी, अगर है)।",
+  "Enter your mobile number or email. We send a 6-digit code by SMS (and email) to reset your password.": "अपना मोबाइल नंबर या ईमेल लिखें। पासवर्ड बदलने के लिए हम SMS (और ईमेल) पर 6 अंकों का कोड भेजेंगे।",
+  "No SMS? Wait a minute and tap \"Send the code again\". If a store made your login, they can also set a new password for you.": "SMS नहीं आया? एक मिनट रुकें और \"कोड दोबारा भेजें\" दबाएं। अगर किसी दुकान ने आपका लॉगिन बनाया है, तो वे भी नया पासवर्ड सेट कर सकते हैं।",
 };
