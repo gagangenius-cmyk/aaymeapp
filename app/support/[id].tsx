@@ -7,6 +7,7 @@ import { colors } from '../../src/lib/theme';
 import { useGet, useSend } from '../../src/lib/hooks';
 import { TicketFiles } from '../../src/ui/TicketFiles';
 import { Body, Button, Card, Chip, ErrorBox, Field, H2, Loading, Muted, Row, Screen } from '../../src/ui/kit';
+import { statusLabel } from '../../src/ui/OrderBits';
 
 export default function Ticket() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -23,7 +24,7 @@ export default function Ticket() {
   return (
     <Screen onRefresh={q.refetch} refreshing={q.isRefetching}>
       <Card>
-        <Row style={{ justifyContent: 'space-between' }}><H2>#{t.id} {t.subject}</H2><Chip label={t.status.replace(/_/g, ' ')} /></Row>
+        <Row style={{ justifyContent: 'space-between' }}><H2>#{t.id} {t.subject}</H2><Chip label={statusLabel(t.status)} /></Row>
         <Muted>{t.category} · priority {t.priority}{t.order_id ? ` · order #${t.order_id}` : ''}</Muted>
         {t.resolution_note ? <Muted>Resolution: {t.resolution_note}</Muted> : null}
       </Card>

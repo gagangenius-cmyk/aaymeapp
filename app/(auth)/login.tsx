@@ -9,7 +9,7 @@ import { Logo } from '../../src/ui/Logo';
 import Animated, { FadeInDown, LinearTransition, ZoomIn, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect } from 'react';
-import { Body, Button, Field, Muted } from '../../src/ui/kit';
+import { Body, Button, Field, Muted, Notice } from '../../src/ui/kit';
 
 /** The logo breathes very slightly: a calm sign that the app is alive. */
 function FloatingLogo() {
@@ -69,7 +69,7 @@ export default function Login() {
           <Field label={mode === 'password' ? 'Phone' : 'Email or phone'} value={identifier} onChangeText={setIdentifier} keyboardType={mode === 'password' ? 'phone-pad' : 'default'} placeholder={mode === 'password' ? '10-digit mobile number' : 'you@company.com'} />
           {mode === 'password' && <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry placeholder="Your password" />}
           {needCode && <Field label="6-digit code" value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={6} />}
-          {msg && <Body style={{ color: msg.ok ? colors.cyan : colors.danger, fontSize: 13 }}>{msg.text}</Body>}
+          {msg && <Notice tone={msg.ok ? 'info' : 'danger'}>{msg.text}</Notice>}
           </Animated.View>
           <Animated.View entering={FadeInDown.delay(260).duration(450)} style={{ gap: 14 }}>
           <Button title={primaryTitle} onPress={primary} loading={busy} />

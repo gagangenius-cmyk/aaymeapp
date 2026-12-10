@@ -2,7 +2,7 @@ import React from 'react';
 import { Linking, Pressable, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { colors, radius } from '../lib/theme';
+import { colors, radius, shadow } from '../lib/theme';
 import { AppText as Text } from './AppText';
 import { Button, Chip, Muted, Row } from './kit';
 
@@ -14,14 +14,14 @@ export function StoreCard({ s, pinned }: { s: any; pinned?: boolean }) {
   const open = () => router.push({ pathname: '/customer/store', params: { id: String(s.id) } });
   return (
     <Pressable onPress={open} accessibilityRole="button" accessibilityLabel={s.name}
-      style={{ backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: pinned ? colors.primary : colors.border, padding: 14, gap: 8 }}>
+      style={({ pressed }) => ({ backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: pinned ? 1.5 : 1, borderColor: pinned ? colors.primary : colors.border, padding: 14, gap: 10, opacity: pressed ? 0.92 : 1, ...shadow })}>
       <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap', alignItems: 'flex-start' }}>
         <View style={{ flex: 1, gap: 2 }}>
-          {pinned && <Text style={{ color: colors.primary, fontSize: 11, fontWeight: '800', letterSpacing: 0.6 }}>YOUR STORE</Text>}
-          <Text style={{ color: colors.text, fontSize: 18, fontWeight: '800' }}>{s.name}</Text>
+          {pinned && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', backgroundColor: colors.primary + '14', borderRadius: 99, paddingHorizontal: 8, paddingVertical: 3, marginBottom: 2 }}><Ionicons name="pin" size={12} color={colors.primary} /><Text style={{ color: colors.primary, fontSize: 11.5, fontWeight: '800' }}>Your store</Text></View>}
+          <Text style={{ color: colors.text, fontSize: 17, fontWeight: '800' }} numberOfLines={1}>{s.name}</Text>
           {!!s.address && <Muted numberOfLines={2}>{s.address}{s.pincode ? `, ${s.pincode}` : ''}</Muted>}
         </View>
-        <Ionicons name="storefront" size={30} color={colors.primary} />
+        <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: colors.primary + '12', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="storefront" size={24} color={colors.primary} /></View>
       </Row>
       <Row>
         {s.distance_km != null && <Chip label={`${s.distance_km} km`} />}
@@ -34,7 +34,7 @@ export function StoreCard({ s, pinned }: { s: any; pinned?: boolean }) {
             <Pressable key={k} hitSlop={8} onPress={() => Linking.openURL(s[k]).catch(() => {})} accessibilityLabel={k.replace('_url', '')}><Ionicons name={icon} size={24} color={color} /></Pressable>
           ))}
         </Row>
-        <View style={{ minWidth: 120 }}><Button small title="Store" onPress={open} /></View>
+        <View style={{ minWidth: 130 }}><Button small title="Visit store" onPress={open} /></View>
       </Row>
     </Pressable>
   );

@@ -29,10 +29,10 @@ export function Select({ label, value, options, onChange, placeholder = 'Choose'
 
   return (
     <View style={[{ gap: 6 }, style]}>
-      <AppText style={{ color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 0.8 }}>{tr(label).toUpperCase()}</AppText>
+      <AppText style={{ color: colors.text, fontSize: 13.5, fontWeight: '600' }}>{tr(label)}</AppText>
       <Pressable onPress={() => { if (!disabled) { tap('light'); setOpen(true); } }} accessibilityRole="button" accessibilityLabel={`${tr(label)}: ${shown || tr(placeholder)}`} accessibilityState={{ disabled }}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.surface2, borderRadius: radius.md, borderWidth: 1.5, borderColor: error ? colors.danger : colors.border, paddingHorizontal: 14, minHeight: 50, opacity: disabled ? 0.5 : 1 }}>
-        <AppText numberOfLines={1} style={{ flex: 1, fontSize: 16, color: shown ? colors.text : '#8A97A8' }}>{shown || placeholder}</AppText>
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1.5, borderColor: error ? colors.danger : colors.border, paddingHorizontal: 14, minHeight: 50, opacity: disabled ? 0.5 : 1 }}>
+        <AppText numberOfLines={1} style={{ flex: 1, fontSize: 16, color: shown ? colors.text : '#9AA3B0' }}>{shown || placeholder}</AppText>
         <Ionicons name="chevron-down" size={20} color={colors.muted} />
       </Pressable>
       {!!error && <AppText style={{ color: colors.danger, fontSize: 12 }}>{error}</AppText>}

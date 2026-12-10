@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { useAuth } from '../../src/lib/auth';
 import { useGet } from '../../src/lib/hooks';
 import { Body, Button, Card, Chip, Empty, ErrorBox, Field, Loading, Muted, Row, Screen } from '../../src/ui/kit';
+import { statusLabel } from '../../src/ui/OrderBits';
 
 const STATUS = [['active', 'Active'], ['resolved', 'Resolved'], ['all', 'All']];
 const TONE: Record<string, 'ok' | 'warn' | 'danger' | undefined> = { urgent: 'danger', high: 'warn', normal: undefined, low: undefined };
@@ -29,7 +30,7 @@ export default function Desk() {
         q.data.tickets.map((t: any) => (
           <Card key={t.id} onPress={() => router.push({ pathname: '/desk/[id]', params: { id: String(t.id) } })}>
             <Row style={{ justifyContent: 'space-between' }}><Body style={{ fontWeight: '700', flex: 1 }}>#{t.id} {t.subject}</Body><Chip label={t.priority} tone={TONE[t.priority]} /></Row>
-            <Muted>{t.requester} ({t.requester_role}) · {t.category} · {t.status.replace(/_/g, ' ')}</Muted>
+            <Muted>{t.requester} ({t.requester_role}) · {t.category} · {statusLabel(t.status)}</Muted>
             <Muted>{t.assignee ? `Assigned to ${t.assignee}` : 'Unassigned'}{t.sla === 'breached' ? ' · SLA breached' : t.sla === 'due_soon' ? ' · due soon' : ''}</Muted>
           </Card>
         ))}

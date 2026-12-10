@@ -8,6 +8,7 @@ import { useGet, useSend } from '../../src/lib/hooks';
 import { STATUS_TONE } from '../../src/ui/OrdersScreen';
 import { PaymentSchedule } from '../../src/ui/PaymentSchedule';
 import { Body, Button, Card, Chip, ErrorBox, H2, inr, Loading, Muted, Row, Screen } from '../../src/ui/kit';
+import { statusLabel } from '../../src/ui/OrderBits';
 
 type Action = { to: string; label: string; danger?: boolean };
 
@@ -55,7 +56,7 @@ export default function OrderDetail() {
   return (
     <Screen onRefresh={q.refetch} refreshing={q.isRefetching}>
       <Card>
-        <Row style={{ justifyContent: 'space-between' }}><H2>Order #{o.id}</H2><Chip label={o.status.replace(/_/g, ' ')} tone={STATUS_TONE[o.status]} /></Row>
+        <Row style={{ justifyContent: 'space-between' }}><H2>Order #{o.id}</H2><Chip label={statusLabel(o.status)} tone={STATUS_TONE[o.status]} /></Row>
         <Muted>{o.retailer_name}</Muted>
         {o.salesperson_name ? <Muted>Sales person: {o.salesperson_name}</Muted> : null}
         <Muted>Distributor: {o.distributor_name}</Muted>
@@ -116,7 +117,7 @@ export default function OrderDetail() {
       {adjusting && <Row><Button title="Accept with these quantities" onPress={acceptAdjusted} loading={move.isPending} /><Button variant="ghost" title="Cancel" onPress={() => setAdjusting(false)} /></Row>}
 
       <H2>History</H2>
-      {o.events.map((e: any, n: number) => <Muted key={n}>{new Date(e.created_at).toLocaleString()} · {e.to_status.replace(/_/g, ' ')}</Muted>)}
+      {o.events.map((e: any, n: number) => <Muted key={n}>{new Date(e.created_at).toLocaleString()} · {statusLabel(e.to_status)}</Muted>)}
     </Screen>
   );
 }

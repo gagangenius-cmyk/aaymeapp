@@ -6,7 +6,7 @@ import { useAuth } from '../lib/auth';
 import { api } from '../lib/api';
 import { fieldErrors, useGet, useSend } from '../lib/hooks';
 import { Select } from './Select';
-import { Body, Button, Card, Chip, Empty, ErrorBox, Field, H1, H2, inr, Loading, Muted, Row, Screen } from './kit';
+import { Body, Button, Card, Chip, Empty, ErrorBox, Field, H1, H2, inr, Loading, Muted, Row, Screen, Notice } from './kit';
 
 /** Retailers under this distributor. An employee only sees the ones they manage. */
 export function RetailerList({ createRoute }: { createRoute: string }) {
@@ -126,7 +126,7 @@ export function RetailerForm() {
       )}
 
 
-      {!!errors._ && <Body style={{ color: '#D93A55' }}>{errors._}</Body>}
+      {!!errors._ && <Notice>{errors._}</Notice>}
       <Muted>Next you can add the shop photo (front, inside, counter). Customers see it at the top of this store in their app.</Muted>
       <Button title="Create retailer & add shop photo" onPress={submit} loading={busy} />
     </Screen>

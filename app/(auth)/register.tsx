@@ -7,7 +7,7 @@ import { useAuth } from '../../src/lib/auth';
 import { fieldErrors } from '../../src/lib/hooks';
 import { colors } from '../../src/lib/theme';
 import { LogoMark } from '../../src/ui/Logo';
-import { Body, Button, Chip, Field, H1, Muted, Row } from '../../src/ui/kit';
+import { Body, Button, Chip, Field, H1, Muted, Row, Notice } from '../../src/ui/kit';
 
 export default function Register() {
   const { signIn } = useAuth();
@@ -48,7 +48,7 @@ export default function Register() {
           <Field label="Business name" value={f.business_name} onChangeText={set('business_name')} autoCapitalize="words" error={errors.business_name} />
         )}
         <Field label="GSTIN (optional)" value={f.gst_no} onChangeText={set('gst_no')} autoCapitalize="characters" maxLength={15} error={errors.gst_no} />
-        {!!msg && !Object.keys(errors).length && <Body style={{ color: colors.danger }}>{msg}</Body>}
+        {!!msg && !Object.keys(errors).length && <Notice>{msg}</Notice>}
         <Button title="Register" onPress={submit} loading={busy} />
         <View style={{ alignItems: 'center' }}><Muted>Already registered?</Muted><Link href="/(auth)/login" style={{ color: colors.cyan, fontWeight: '700', marginTop: 4 }}>Sign in</Link></View>
       </ScrollView>

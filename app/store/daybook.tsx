@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useGet } from '../../src/lib/hooks';
 import { Body, Button, Card, Chip, ErrorBox, H2, inr, Loading, Muted, Row, Screen, Stat } from '../../src/ui/kit';
+import { statusLabel } from '../../src/ui/OrderBits';
 
 const todayIst = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
 const shift = (d: string, n: number) => new Date(new Date(d + 'T00:00:00Z').getTime() + n * 86400_000).toISOString().slice(0, 10);
@@ -29,7 +30,7 @@ export default function DayBook() {
         <H2>Bills and orders</H2>
         {!d.orders.length ? <Muted>Nothing on this day.</Muted> : d.orders.map((o: any) => (
           <Card key={o.id} onPress={() => (o.channel === 'counter' ? router.push({ pathname: '/store/bill', params: { id: String(o.id) } }) : router.push('/store/orders'))}>
-            <Row style={{ justifyContent: 'space-between' }}><Body style={{ fontWeight: '700' }}>{o.channel === 'counter' ? o.bill_no : `Online #${o.id}`} · {inr(o.total)}</Body><Chip label={o.status === 'delivered' && o.channel === 'counter' ? MODE[o.payment_method] : o.status.replace(/_/g, ' ')} tone={['cancelled', 'rejected'].includes(o.status) ? 'danger' : o.payment_status === 'paid' ? 'ok' : 'warn'} /></Row>
+            <Row style={{ justifyContent: 'space-between' }}><Body style={{ fontWeight: '700' }}>{o.channel === 'counter' ? o.bill_no : `Online #${o.id}`} · {inr(o.total)}</Body><Chip label={o.status === 'delivered' && o.channel === 'counter' ? MODE[o.payment_method] : statusLabel(o.status)} tone={['cancelled', 'rejected'].includes(o.status) ? 'danger' : o.payment_status === 'paid' ? 'ok' : 'warn'} /></Row>
             <Muted>{new Date(o.created_at).toLocaleTimeString()} · {o.item_count} {o.item_count === 1 ? 'item' : 'items'}{o.customer_name ? ` · ${o.customer_name}` : ''} · {o.payment_status === 'paid' ? 'paid' : 'payment pending'}</Muted>
           </Card>
         ))}

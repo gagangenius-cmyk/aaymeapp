@@ -3,6 +3,7 @@ import { useGet, useSend } from '../../src/lib/hooks';
 import { Alert } from '../../src/ui/alert';
 import { PromptModal, usePrompt } from '../../src/ui/PromptModal';
 import { Body, Button, Card, Chip, Empty, ErrorBox, inr, Loading, Muted, Row, Screen } from '../../src/ui/kit';
+import { statusLabel } from '../../src/ui/OrderBits';
 
 const FILTERS: [string, string][] = [['payment_submitted', 'To confirm'], ['open', 'Waiting for payment'], ['paid', 'Paid'], ['refunded', 'Refunded'], ['rejected', 'Rejected'], ['all', 'All']];
 const TONE: Record<string, 'ok' | 'warn' | 'danger' | undefined> = { paid: 'ok', awaiting_payment: 'warn', payment_submitted: 'warn', rejected: 'danger', refunded: 'danger', cancelled: 'danger' };
@@ -22,7 +23,7 @@ export default function SubscriptionSales() {
       {q.isLoading ? <Loading /> : q.error ? <ErrorBox error={q.error} retry={q.refetch} /> : !q.data.sales.length ? <Empty text="Nothing here" /> :
         q.data.sales.map((s: any) => (
           <Card key={s.id}>
-            <Row style={{ justifyContent: 'space-between' }}><Body style={{ fontWeight: '700' }}>#{s.id} · {s.shop_name ?? s.retailer_name}</Body><Chip label={s.status.replace(/_/g, ' ')} tone={TONE[s.status]} /></Row>
+            <Row style={{ justifyContent: 'space-between' }}><Body style={{ fontWeight: '700' }}>#{s.id} · {s.shop_name ?? s.retailer_name}</Body><Chip label={statusLabel(s.status)} tone={TONE[s.status]} /></Row>
             <Muted>{s.plan_name} · {s.kind} · {inr(s.amount)}</Muted>
             <Muted>Sold by {s.business_name} · {s.retailer_phone}</Muted>
             {s.reference ? <Muted>{s.method?.toUpperCase()} · {s.reference}</Muted> : <Muted>No payment reference yet</Muted>}

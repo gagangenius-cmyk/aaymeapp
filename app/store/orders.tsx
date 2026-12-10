@@ -5,6 +5,7 @@ import { useGet, useSend } from '../../src/lib/hooks';
 import { Alert } from '../../src/ui/alert';
 import { PromptModal, usePrompt } from '../../src/ui/PromptModal';
 import { Body, Button, Card, Chip, Empty, ErrorBox, H2, inr, Loading, Muted, Row, Screen } from '../../src/ui/kit';
+import { statusLabel } from '../../src/ui/OrderBits';
 
 const FILTERS: [string, string][] = [['open', 'Open'], ['placed', 'New'], ['accepted', 'Accepted'], ['out_for_delivery', 'On the way'], ['delivered', 'Delivered'], ['cancelled', 'Cancelled'], ['', 'All']];
 const TONE: Record<string, 'ok' | 'warn' | 'danger' | undefined> = { placed: 'warn', delivered: 'ok', cancelled: 'danger', rejected: 'danger' };
@@ -33,7 +34,7 @@ export default function StoreOrders() {
       {q.isLoading ? <Loading /> : q.error ? <ErrorBox error={q.error} retry={q.refetch} /> : !q.data.orders.length ? <Empty text="No orders here" /> :
         q.data.orders.map((o: any) => (
           <Card key={o.id} onPress={() => setOpen(open === o.id ? null : o.id)}>
-            <Row style={{ justifyContent: 'space-between' }}><Body style={{ fontWeight: '700' }}>#{o.id} · {inr(o.total)}</Body><Chip label={o.status.replace(/_/g, ' ')} tone={TONE[o.status]} /></Row>
+            <Row style={{ justifyContent: 'space-between' }}><Body style={{ fontWeight: '700' }}>#{o.id} · {inr(o.total)}</Body><Chip label={statusLabel(o.status)} tone={TONE[o.status]} /></Row>
             <Muted>{o.customer_name} · {o.customer_phone} · {o.item_count} {o.item_count === 1 ? 'item' : 'items'}</Muted>
             <Muted>{o.payment_method === 'cod' ? 'Cash on delivery' : 'UPI'} · {o.payment_status === 'paid' ? 'paid' : 'payment pending'} · {new Date(o.created_at).toLocaleString()}</Muted>
             {open === o.id && detail.data && (<>

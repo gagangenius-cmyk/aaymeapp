@@ -7,6 +7,7 @@ import { useGet, useSend } from '../../src/lib/hooks';
 import { TicketFiles } from '../../src/ui/TicketFiles';
 import { Body, Button, Card, Chip, ErrorBox, Field, H2, Loading, Muted, Row, Screen, Toggle } from '../../src/ui/kit';
 import { PromptModal, usePrompt } from '../../src/ui/PromptModal';
+import { statusLabel } from '../../src/ui/OrderBits';
 
 const PRIORITIES = ['low', 'normal', 'high', 'urgent'];
 
@@ -36,7 +37,7 @@ export default function DeskTicket() {
       <Card>
         <H2>#{t.id} {t.subject}</H2>
         <Muted>{t.requester} ({t.requester_role}) · {t.category}{t.order_id ? ` · order #${t.order_id}` : ''}</Muted>
-        <Row><Chip label={t.status.replace(/_/g, ' ')} /><Chip label={`SLA: ${String(t.sla).replace('_', ' ')}`} tone={t.sla === 'breached' ? 'danger' : t.sla === 'due_soon' ? 'warn' : 'ok'} /></Row>
+        <Row><Chip label={statusLabel(t.status)} /><Chip label={`SLA: ${String(t.sla).replace('_', ' ')}`} tone={t.sla === 'breached' ? 'danger' : t.sla === 'due_soon' ? 'warn' : 'ok'} /></Row>
         <Muted>Assigned: {t.assignee ?? 'nobody'}</Muted>
         {!done && <Row>{PRIORITIES.map((p) => <Chip key={p} label={p} active={t.priority === p} onPress={() => patch.mutate({ priority: p })} />)}</Row>}
         <Row>

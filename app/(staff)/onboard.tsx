@@ -3,7 +3,7 @@ import { Linking } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { api, newKey } from '../../src/lib/api';
 import { fieldErrors, useGet } from '../../src/lib/hooks';
-import { Body, Button, Card, Chip, ErrorBox, Field, H2, inr, Loading, Muted, Row, Screen, Toggle } from '../../src/ui/kit';
+import { Body, Button, Card, Chip, ErrorBox, Field, H2, inr, Loading, Muted, Row, Screen, Toggle, Notice } from '../../src/ui/kit';
 import { PermissionToggles } from '../../src/ui/PermissionToggles';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -109,7 +109,7 @@ export default function Onboard() {
       {m.grant_catalog.length ? <Card><PermissionToggles catalog={m.grant_catalog} value={perms} onChange={setPerms} /></Card> : <Muted>You have no features to hand out.</Muted>}
       {m.reviews_products && <Toggle label="Review their products before retailers see them" help="Products stay hidden until you approve them." value={review} onChange={setReview} />}
 
-      {!!errors._ && <Body style={{ color: '#D93A55' }}>{errors._}</Body>}
+      {!!errors._ && <Notice>{errors._}</Notice>}
       <Button title={free ? 'Create distributor' : 'Create & request fee'} onPress={submit} loading={busy} />
     </Screen>
   );

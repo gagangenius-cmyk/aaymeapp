@@ -5,7 +5,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { api, newKey } from '../src/lib/api';
 import { useGet } from '../src/lib/hooks';
-import { Body, Button, Card, Chip, ErrorBox, Field, H2, inr, Loading, Muted, Row, Screen } from '../src/ui/kit';
+import { Body, Button, Card, Chip, ErrorBox, Field, H2, inr, Loading, Muted, Row, Screen, Notice } from '../src/ui/kit';
 
 /** Pay a distributor: UPI (then enter the UTR for them to confirm) or the gateway's hosted page. Money reaches the khata only after confirmation. */
 export default function Pay() {
@@ -51,7 +51,7 @@ export default function Pay() {
         </Card>
       )}
       {methods.data?.gateway && <Card><H2>Card / netbanking</H2><Button variant="ghost" title="Pay online" onPress={gateway} loading={busy} disabled={!amount} /></Card>}
-      {!!err && <Body style={{ color: '#D93A55' }}>{err}</Body>}
+      {!!err && <Notice>{err}</Notice>}
       {mine.length > 0 && <><H2>Your recent payments</H2>{mine.map((p: any) => (
         <Row key={p.id} style={{ justifyContent: 'space-between' }}><Muted>{new Date(p.created_at).toLocaleDateString()} · {p.utr}</Muted><Chip label={`${inr(p.amount)} · ${p.status}`} tone={p.status === 'confirmed' ? 'ok' : p.status === 'pending' ? 'warn' : 'danger'} /></Row>
       ))}</>}

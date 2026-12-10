@@ -1,19 +1,18 @@
 import React from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useGet } from '../../src/lib/hooks';
-import { colors, radius } from '../../src/lib/theme';
+import { colors } from '../../src/lib/theme';
 import { AppText as Text } from '../../src/ui/AppText';
 import { OccasionReminder } from '../../src/ui/OccasionReminder';
-import { Body, Button, Card, ErrorBox, H1, H2, inr, Loading, Muted, Row, Screen } from '../../src/ui/kit';
+import { ActionGrid, Button, Card, ErrorBox, H1, H2, inr, Loading, Muted, Notice, Row, Screen, Section } from '../../src/ui/kit';
 
-const TILES: [keyof typeof Ionicons.glyphMap, string, string][] = [
-  ['storefront', 'My Store', '/store/settings'], ['cube', 'Products', '/store/products'], ['people', 'Customers', '/store/customers'],
-  ['cart', 'Orders', '/store/orders'], ['bicycle', 'Delivery', '/store/orders?delivery=1'], ['wallet', 'Payments', '/store/daybook'],
-  ['stats-chart', 'Reports', '/store/reports'], ['megaphone', 'Offers', '/store/offers'], ['image', 'Advertise', '/store/ads'], ['settings', 'Settings', '/store/settings'],
-  ['barcode', 'Billing', '/store/pos'], ['book', 'Day book', '/store/daybook'], ['qr-code', 'Store QR', '/store/qr'],
-  ['git-network', 'Network Income', '/store/network'],
+type Tile = [keyof typeof Ionicons.glyphMap, string, string];
+const GROUPS: [string, Tile[]][] = [
+  ['Sell', [['barcode', 'Billing', '/store/pos'], ['cart', 'Orders', '/store/orders'], ['bicycle', 'Delivery', '/store/orders?delivery=1'], ['qr-code', 'Store QR', '/store/qr']]],
+  ['Catalogue & promotion', [['cube', 'Products', '/store/products'], ['megaphone', 'Offers', '/store/offers'], ['image', 'Advertise', '/store/ads'], ['storefront', 'Store settings', '/store/settings']]],
+  ['Customers & money', [['people', 'Customers', '/store/customers'], ['book', 'Day book', '/store/daybook'], ['stats-chart', 'Reports', '/store/reports'], ['git-network', 'Network Income', '/store/network']]],
 ];
 
 /** The retailer's online store: the business at a glance, and everything needed to run it. */
@@ -22,9 +21,9 @@ export default function StoreHome() {
   const q = useGet<any>('/store/dashboard');
   const d = q.data;
   const stat = (icon: keyof typeof Ionicons.glyphMap, label: string, value: string | number) => (
-    <Card style={{ flex: 1, minWidth: 140, gap: 4 }}>
-      <Ionicons name={icon} size={22} color={colors.muted} />
-      <Text style={{ color: colors.text, fontSize: 24, fontWeight: '800' }}>{value}</Text>
+    <Card style={{ flex: 1, minWidth: 140, gap: 6 }}>
+      <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: colors.primary + '12', alignItems: 'center', justifyContent: 'center' }}><Ionicons name={icon} size={19} color={colors.primary} /></View>
+      <Text style={{ color: colors.text, fontSize: 22, fontWeight: '800', letterSpacing: -0.3 }} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
       <Muted>{label}</Muted>
     </Card>
   );
@@ -40,22 +39,22 @@ export default function StoreHome() {
             <Button small title="My AAYME plan" onPress={() => router.push('/my-plan')} />
           </Card>
         )}
-        <H2>Business Overview</H2>
-        <Row style={{ alignItems: 'stretch' }}>{stat('people', 'Total Customers', d.total_customers)}{stat('bag', 'New Orders', d.new_orders)}</Row>
-        <Row style={{ alignItems: 'stretch' }}>{stat('cash', 'Total Sales', inr(d.total_sales))}{stat('wallet', 'Earnings', inr(d.earnings))}</Row>
-        <Muted>Today: {d.today_orders} {d.today_orders === 1 ? 'order' : 'orders'} · {inr(d.today_sales)}{d.low_stock ? ` · ${d.low_stock} products running low` : ''}</Muted>
-
-        <H2>My Store Management</H2>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-          {TILES.map(([icon, label, path]) => (
-            <Pressable key={label} onPress={() => router.push(path as any)} accessibilityRole="button" accessibilityLabel={label}
-              style={{ width: '31%', flexGrow: 1, minWidth: 96, alignItems: 'center', gap: 8, paddingVertical: 16, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border }}>
-              <Ionicons name={icon} size={28} color={colors.primary} />
-              <Text style={{ color: colors.text, fontSize: 13, fontWeight: '600' }}>{label}</Text>
-            </Pressable>
-          ))}
-        </View>
-        <Body style={{ color: '#6B7A90', fontSize: 12 }}>Store code: {d.store_code}</Body>
+        <Card style={{ backgroundColor: colors.navy, borderColor: colors.navy }}>
+          <Text style={{ color: '#FFFFFFB3', fontSize: 13 }}>Today</Text>
+          <Text style={{ color: '#fff', fontSize: 26, fontWeight: '800' }}>{inr(d.today_sales)}</Text>
+          <Text style={{ color: '#FFFFFFCC', fontSize: 13 }}>{d.today_orders} {d.today_orders === 1 ? 'order' : 'orders'}</Text>
+        </Card>
+        {!!d.low_stock && <Notice tone="warn">{`${d.low_stock} products running low on stock`}</Notice>}
+        <Section title="Business Overview" />
+        <Row style={{ alignItems: 'stretch', flexWrap: 'nowrap' }}>{stat('people', 'Total Customers', d.total_customers)}{stat('bag', 'New Orders', d.new_orders)}</Row>
+        <Row style={{ alignItems: 'stretch', flexWrap: 'nowrap' }}>{stat('cash', 'Total Sales', inr(d.total_sales))}{stat('wallet', 'Earnings', inr(d.earnings))}</Row>
+        {GROUPS.map(([title, tiles]) => (
+          <View key={title} style={{ gap: 10 }}>
+            <Section title={title} />
+            <ActionGrid actions={tiles.map(([icon, label, path]) => ({ icon, label, onPress: () => router.push(path as any), badge: label === 'Orders' ? d.new_orders || undefined : undefined }))} />
+          </View>
+        ))}
+        <Muted style={{ textAlign: 'center' }}>{`Store code: ${d.store_code}`}</Muted>
       </>)}
     </Screen>
   );

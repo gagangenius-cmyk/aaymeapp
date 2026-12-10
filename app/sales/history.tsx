@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useGet, useSend } from '../../src/lib/hooks';
 import { Body, Button, Card, Chip, Empty, ErrorBox, Field, H2, inr, Loading, Muted, Row, Screen } from '../../src/ui/kit';
+import { statusLabel } from '../../src/ui/OrderBits';
 
 const FILTERS: [string, string][] = [['', 'All'], ['awaiting_payment', 'Waiting for payment'], ['payment_submitted', 'To confirm'], ['paid', 'Paid'], ['rejected', 'Rejected'], ['refunded', 'Refunded']];
 const TONE: Record<string, 'ok' | 'warn' | 'danger' | undefined> = { paid: 'ok', awaiting_payment: 'warn', payment_submitted: 'warn', rejected: 'danger', refunded: 'danger', cancelled: 'danger' };
@@ -24,7 +25,7 @@ export default function SalesHistory() {
       {q.isLoading ? <Loading /> : q.error ? <ErrorBox error={q.error} retry={q.refetch} /> : !q.data.sales.length ? <Empty text="No sales yet" /> :
         q.data.sales.map((s: any) => (
           <Card key={s.id}>
-            <Row style={{ justifyContent: 'space-between' }}><Body style={{ fontWeight: '700' }}>#{s.id} · {s.shop_name ?? s.retailer_name}</Body><Chip label={s.status.replace(/_/g, ' ')} tone={TONE[s.status]} /></Row>
+            <Row style={{ justifyContent: 'space-between' }}><Body style={{ fontWeight: '700' }}>#{s.id} · {s.shop_name ?? s.retailer_name}</Body><Chip label={statusLabel(s.status)} tone={TONE[s.status]} /></Row>
             <Muted>{s.plan_name} · {KIND[s.kind]} · {inr(s.amount)}</Muted>
             <Muted>{s.retailer_name} · {s.retailer_phone} · {new Date(s.created_at).toLocaleDateString()}</Muted>
             {s.reference ? <Muted>{s.method?.toUpperCase()} · {s.reference}</Muted> : null}

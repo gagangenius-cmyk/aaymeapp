@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from 'react';
+import React, { createContext, useContext, useEffect } from 'react';
 import { Pressable, RefreshControl, StyleProp, Switch, TextInput, TextInputProps, View, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -185,20 +185,97 @@ export const ErrorBox = ({ error, retry }: { error: unknown; retry?: () => void 
   </Animated.View>
 );
 
+const TILE_TINTS = ['#2874F0', '#FB641B', '#388E3C', '#8E44AD', '#C77700', '#00897B', '#D93A55'];
+export type Action = { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void; badge?: number };
+
+/** Quick actions as a grid of tiles (4 to a row on phones): each icon sits in its own tinted circle so tiles are easy to tell apart. */
+export function ActionGrid({ actions, columns = 4 }: { actions: Action[]; columns?: number }) {
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, paddingVertical: 8, ...shadow }}>
+      {actions.map((a, i) => {
+        const c = TILE_TINTS[i % TILE_TINTS.length];
+        return (
+          <Pressable key={a.label} onPress={() => { tap('light'); a.onPress(); }} accessibilityRole="button" accessibilityLabel={tr(a.label)}
+            style={({ pressed }) => ({ width: `${100 / columns}%` as any, alignItems: 'center', gap: 6, paddingVertical: 12, paddingHorizontal: 4, opacity: pressed ? 0.6 : 1 })}>
+            <View style={{ width: 48, height: 48, borderRadius: 16, backgroundColor: c + '14', alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name={a.icon} size={24} color={c} />
+              {!!a.badge && <View style={{ position: 'absolute', top: -4, right: -6, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: colors.danger, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}><AppText style={{ color: '#fff', fontSize: 10.5, fontWeight: '800' }}>{a.badge}</AppText></View>}
+            </View>
+            <AppText numberOfLines={2} style={{ color: colors.text, fontSize: 12, fontWeight: '600', textAlign: 'center', lineHeight: 15 }}>{a.label}</AppText>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/** A section title with an optional action on the right ("See all"). */
+export const Section = ({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) => (
+  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 }}>
+    <AppText style={{ color: colors.text, fontSize: 18, fontWeight: '800', letterSpacing: -0.2 }}>{title}</AppText>
+    {!!action && <Pressable onPress={onAction} hitSlop={10} accessibilityRole="button"><AppText style={{ color: colors.primary, fontWeight: '700', fontSize: 14 }}>{action}</AppText></Pressable>}
+  </View>
+);
+
+/** A message in a tinted box with an icon: form errors, warnings ("store is closed"), tips. Easier to notice than red text. */
+export function Notice({ children, tone = 'danger' }: { children: React.ReactNode; tone?: 'danger' | 'warn' | 'ok' | 'info' }) {
+  const c = tone === 'info' ? colors.primary : colors[tone];
+  const icon: keyof typeof Ionicons.glyphMap = tone === 'danger' ? 'alert-circle' : tone === 'warn' ? 'warning' : tone === 'ok' ? 'checkmark-circle' : 'information-circle';
+  return (
+    <Animated.View entering={FadeIn.duration(200)} accessibilityRole="alert" style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start', backgroundColor: c + '12', borderColor: c + '40', borderWidth: 1, borderRadius: radius.md, padding: 12 }}>
+      <Ionicons name={icon} size={20} color={c} />
+      <AppText style={{ flex: 1, color: colors.text, fontSize: 14, lineHeight: 20 }}>{children}</AppText>
+    </Animated.View>
+  );
+}
+
 export const inr = (v: string | number | null | undefined) => '₹' + Number(v ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-export function MenuLink({ icon, label, onPress, badge }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void; badge?: number }) {
+const InGroup = createContext(false);
+
+/** Menu rows grouped in one card under a small heading, with hairlines between rows (instead of a long stack of separate cards). */
+export function MenuGroup({ title, children }: { title?: string; children: React.ReactNode }) {
+  const rows = React.Children.toArray(children).filter(Boolean);
+  if (!rows.length) return null;
+  return (
+    <View style={{ gap: 8 }}>
+      {!!title && <AppText style={{ color: colors.muted, fontSize: 13, fontWeight: '700', marginTop: 6, marginLeft: 4 }}>{title}</AppText>}
+      <View style={{ backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', ...shadow }}>
+        <InGroup.Provider value>
+          {rows.map((r, i) => <View key={i} style={i ? { borderTopWidth: 1, borderTopColor: colors.border, marginLeft: 66 } : undefined}>{r}</View>)}
+        </InGroup.Provider>
+      </View>
+    </View>
+  );
+}
+
+export function MenuLink({ icon, label, onPress, badge, hint }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void; badge?: number; hint?: string }) {
   const press = usePressScale(0.98);
+  const grouped = useContext(InGroup);
+  const row = (
+    <>
+      <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: colors.blue + '14', alignItems: 'center', justifyContent: 'center' }}>
+        <Ionicons name={icon} size={19} color={colors.cyan} />
+      </View>
+      <View style={{ flex: 1 }}>
+        <AppText style={{ color: colors.text, fontSize: 15, fontWeight: '500' }}>{label}</AppText>
+        {!!hint && <AppText style={{ color: colors.muted, fontSize: 12.5 }}>{hint}</AppText>}
+      </View>
+      {!!badge && <AppText style={{ color: '#fff', backgroundColor: colors.danger, borderRadius: 99, paddingHorizontal: 8, fontSize: 12, fontWeight: '700', overflow: 'hidden' }}>{badge}</AppText>}
+      <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+    </>
+  );
+  if (grouped) return (
+    <Pressable onPress={() => { tap('light'); onPress(); }} accessibilityRole="button" accessibilityLabel={label}
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 14, minHeight: 58, backgroundColor: pressed ? colors.surface2 : colors.surface })}>
+      {row}
+    </Pressable>
+  );
   return (
     <Animated.View entering={FadeInDown.duration(280)}>
       <APressable onPress={() => { tap('light'); onPress(); }} {...press.handlers} accessibilityRole="button" accessibilityLabel={label}
         style={[{ flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: radius.lg, padding: 14, minHeight: 60, ...shadow }, press.style]}>
-        <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: colors.blue + '14', alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name={icon} size={19} color={colors.cyan} />
-        </View>
-        <AppText style={{ color: colors.text, fontSize: 15, flex: 1, fontWeight: '500' }}>{label}</AppText>
-        {!!badge && <AppText style={{ color: '#fff', backgroundColor: colors.danger, borderRadius: 99, paddingHorizontal: 8, fontSize: 12, fontWeight: '700', overflow: 'hidden' }}>{badge}</AppText>}
-        <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+        {row}
       </APressable>
     </Animated.View>
   );

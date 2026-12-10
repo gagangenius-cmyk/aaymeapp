@@ -9,7 +9,7 @@ import { fieldErrors } from '../../src/lib/hooks';
 import { currentPlace, describePlace } from '../../src/lib/place';
 import { colors } from '../../src/lib/theme';
 import { Alert } from '../../src/ui/alert';
-import { Body, Button, Card, Field, H1, Muted } from '../../src/ui/kit';
+import { Body, Button, Card, Field, H1, Muted, Notice } from '../../src/ui/kit';
 
 /** The store code a Play Store install carries (from a store's QR code): "aayme_store=CODE" in the install referrer. */
 async function installedFromStore(): Promise<string | null> {
@@ -70,7 +70,7 @@ export default function CustomerRegister() {
           <Field label="Pincode" value={f.pincode ?? ''} onChangeText={(v) => set('pincode')(v.replace(/\D/g, ''))} keyboardType="number-pad" maxLength={6} error={errors.pincode} />
           <Muted>{pos ? 'Your location is added.' : 'Your location is not added yet.'}</Muted>
           <Button variant="ghost" title="Use my current location" onPress={locate} />
-          {!!errors._ && <Body style={{ color: colors.danger }}>{errors._}</Body>}
+          {!!errors._ && <Notice>{errors._}</Notice>}
           <Button title="Sign up" onPress={submit} loading={busy} disabled={(f.name ?? '').trim().length < 2 || (f.phone ?? '').length !== 10 || (f.password ?? '').length < 8} />
           <Muted>Already have an account?</Muted>
           <Link href="/(auth)/login" style={{ color: colors.cyan, fontWeight: '700' }}>Sign in</Link>

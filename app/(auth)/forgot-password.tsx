@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { api } from '../../src/lib/api';
 import { useAuth } from '../../src/lib/auth';
 import { colors } from '../../src/lib/theme';
-import { Body, Button, Field, H1, Muted } from '../../src/ui/kit';
+import { Body, Button, Field, H1, Muted, Notice } from '../../src/ui/kit';
 
 /**
  * Forgot password, for every account (customer, retailer, distributor...): a 6-digit code is emailed to the address on the account,
@@ -52,7 +52,7 @@ export default function ForgotPassword() {
             <Field label="New password (8+ characters)" value={password} onChangeText={setPassword} secureTextEntry />
             <Field label="Confirm new password" value={confirm} onChangeText={setConfirm} secureTextEntry />
           </>}
-          {msg && <Body style={{ color: msg.ok ? colors.cyan : colors.danger, fontSize: 13 }}>{msg.text}</Body>}
+          {msg && <Notice tone={msg.ok ? 'info' : 'danger'}>{msg.text}</Notice>}
           {sent
             ? <Button title="Set new password & sign in" onPress={reset} loading={busy} disabled={code.length !== 6 || password.length < 8 || !confirm} />
             : <Button title="Email me a code" onPress={request} loading={busy} disabled={identifier.trim().length < 5} />}

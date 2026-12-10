@@ -4,6 +4,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useGet, useSend } from '../../src/lib/hooks';
 import { Alert } from '../../src/ui/alert';
 import { Body, Button, Card, Chip, ErrorBox, H2, inr, Loading, Muted, Row, Screen } from '../../src/ui/kit';
+import { statusLabel } from '../../src/ui/OrderBits';
 
 const TONE: Record<string, 'ok' | 'warn' | 'danger' | undefined> = { placed: 'warn', delivered: 'ok', cancelled: 'danger', rejected: 'danger' };
 
@@ -18,7 +19,7 @@ export default function CustomerOrder() {
   return (
     <Screen onRefresh={q.refetch} refreshing={q.isRefetching}>
       <Card>
-        <Row style={{ justifyContent: 'space-between' }}><H2>Order #{o.id}</H2><Chip label={o.status.replace(/_/g, ' ')} tone={TONE[o.status]} /></Row>
+        <Row style={{ justifyContent: 'space-between' }}><H2>Order #{o.id}</H2><Chip label={statusLabel(o.status)} tone={TONE[o.status]} /></Row>
         <Muted>{o.store_name}</Muted>
         <Muted>{new Date(o.created_at).toLocaleString()}</Muted>
         <Body style={{ fontWeight: '800', fontSize: 22 }}>{inr(o.total)}</Body>
