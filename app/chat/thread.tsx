@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { AppText as Text } from '../../src/ui/AppText';
-import { FlatList, KeyboardAvoidingView, Platform, TextInput, View } from 'react-native';
+import { FlatList, KeyboardAvoidingView, Platform, Pressable, TextInput, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -8,7 +9,6 @@ import { api, newKey } from '../../src/lib/api';
 import { isSocketConnected } from '../../src/lib/socket';
 import { useAuth } from '../../src/lib/auth';
 import { colors } from '../../src/lib/theme';
-import { Button } from '../../src/ui/kit';
 
 /** One conversation. Refreshes every few seconds; each message carries a client_id so a retry never posts it twice. */
 export default function Thread() {
@@ -40,16 +40,19 @@ export default function Thread() {
             const mine = m.sender_id === session?.id;
             const seen = mine && q.data?.peer_last_read_id >= m.id;
             return (
-              <View style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '80%', backgroundColor: mine ? colors.blue : colors.surface2, borderRadius: 14, padding: 10 }}>
-                <Text style={{ color: colors.text }}>{m.body}</Text>
-                <Text style={{ color: '#ffffff99', fontSize: 10, alignSelf: 'flex-end' }}>{new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}{mine ? (seen ? ' ✓✓' : ' ✓') : ''}</Text>
+              <View style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '80%', backgroundColor: mine ? colors.primary : colors.surface, borderWidth: mine ? 0 : 1, borderColor: colors.border, borderRadius: 16, borderBottomRightRadius: mine ? 4 : 16, borderBottomLeftRadius: mine ? 16 : 4, paddingHorizontal: 12, paddingVertical: 8, gap: 2 }}>
+                <Text style={{ color: mine ? '#fff' : colors.text, fontSize: 15, lineHeight: 21 }}>{m.body}</Text>
+                <Text style={{ color: mine ? '#FFFFFFB3' : colors.muted, fontSize: 10.5, alignSelf: 'flex-end' }}>{new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}{mine ? (seen ? ' ✓✓' : ' ✓') : ''}</Text>
               </View>
             );
           }} />
-        <View style={{ flexDirection: 'row', gap: 8, padding: 10, alignItems: 'flex-end' }}>
-          <TextInput value={text} onChangeText={setText} placeholder="Message" placeholderTextColor="#8A97A8" multiline
-            style={{ flex: 1, backgroundColor: colors.surface2, color: colors.text, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, maxHeight: 100 }} />
-          <Button small title="Send" onPress={send} loading={sending} disabled={!text.trim()} />
+        <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 10, paddingVertical: 8, alignItems: 'flex-end', backgroundColor: colors.surface, borderTopWidth: 1, borderColor: colors.border }}>
+          <TextInput value={text} onChangeText={setText} placeholder="Message" placeholderTextColor="#9AA3B0" multiline accessibilityLabel="Message"
+            style={{ flex: 1, backgroundColor: colors.surface2, color: colors.text, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 11, maxHeight: 110, fontSize: 15 }} />
+          <Pressable onPress={send} disabled={!text.trim() || sending} accessibilityRole="button" accessibilityLabel="Send"
+            style={({ pressed }) => ({ width: 46, height: 46, borderRadius: 23, backgroundColor: text.trim() ? colors.primary : colors.border, alignItems: 'center', justifyContent: 'center', opacity: pressed || sending ? 0.7 : 1 })}>
+            <Ionicons name="send" size={20} color="#fff" />
+          </Pressable>
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
