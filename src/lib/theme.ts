@@ -2,12 +2,12 @@
 // green reserved for savings and success, light-grey canvas with white cards.
 // The old key names (blue/cyan/violet/magenta) are kept so every screen picks the new palette up without edits.
 export const colors = {
-  bg: '#F1F3F6',
+  bg: '#F4F6FA',
   surface: '#FFFFFF',
-  surface2: '#F0F2F5',
-  border: '#E0E0E0',
-  text: '#212121',
-  muted: '#717478',
+  surface2: '#F2F4F8',
+  border: '#E3E7ED',
+  text: '#1A1D23',
+  muted: '#5F6673',     // 5.9:1 on white: readable for small print
   navy: '#2874F0',      // header / hero blue
   primary: '#2874F0',   // links, selected states, stepper
   cta: '#FB641B',       // place order, buy now, sign in
@@ -22,5 +22,8 @@ export const colors = {
   danger: '#D93A55',
 };
 export const gradient = [colors.cta, colors.cta] as const;
-export const radius = { sm: 4, md: 8, lg: 12 };
+// rounder corners: inputs and buttons 12, cards 16, banners 16
+export const radius = { sm: 8, md: 12, lg: 16 };
+/** Soft, low shadow for raised surfaces (iOS) with a matching Android elevation. */
+export const shadow = { shadowColor: '#0B1F44', shadowOpacity: 0.06, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 2 } as const;
 export const space = (n: number) => n * 4;

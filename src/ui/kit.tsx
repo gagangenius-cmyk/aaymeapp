@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HeaderHeightContext } from 'expo-router/react-navigation';
 import { TabInsetContext } from './tabInset';
 import Animated, { FadeIn, FadeInDown, LinearTransition, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
-import { colors, gradient, radius } from '../lib/theme';
+import { colors, gradient, radius, shadow } from '../lib/theme';
 import { AppText } from './AppText';
 import { tr } from '../lib/i18n';
 import { tap, useFocusBorder, usePressScale } from './motion';
@@ -43,14 +43,14 @@ export function Screen({ children, scroll = true, onRefresh, refreshing = false 
 export const H1 = ({ children }: { children: React.ReactNode }) => (
   <Animated.View entering={FadeInDown.duration(320)}><AppText style={{ color: colors.text, fontSize: 28, fontWeight: '800', letterSpacing: -0.5 }}>{children}</AppText></Animated.View>
 );
-export const H2 = ({ children }: { children: React.ReactNode }) => <AppText style={{ color: colors.text, fontSize: 17, fontWeight: '700', marginTop: 6, letterSpacing: -0.2 }}>{children}</AppText>;
+export const H2 = ({ children }: { children: React.ReactNode }) => <AppText style={{ color: colors.text, fontSize: 18, fontWeight: '700', marginTop: 4, letterSpacing: -0.2 }}>{children}</AppText>;
 export const Muted = ({ children, style, numberOfLines }: { children: React.ReactNode; style?: any; numberOfLines?: number }) => <AppText numberOfLines={numberOfLines} style={[{ color: colors.muted, fontSize: 13, lineHeight: 19 }, style]}>{children}</AppText>;
 export const Body = ({ children, style, selectable }: { children: React.ReactNode; style?: any; selectable?: boolean }) => <AppText selectable={selectable} style={[{ color: colors.text, fontSize: 15, lineHeight: 21 }, style]}>{children}</AppText>;
 
 /** Raised surface. Fades up when it appears, glides when neighbours change, springs when pressed. */
 export function Card({ children, style, onPress }: { children: React.ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void }) {
   const press = usePressScale(0.98);
-  const base: StyleProp<ViewStyle> = [{ backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: radius.lg, padding: 16, gap: 6, shadowColor: '#000', shadowOpacity: 0.07, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 2 }, style];
+  const base: StyleProp<ViewStyle> = [{ backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: radius.lg, padding: 16, gap: 8, ...shadow }, style];
   if (!onPress) return <Animated.View entering={FadeInDown.duration(300).springify().damping(20)} layout={LinearTransition.springify().damping(20)} style={base}>{children}</Animated.View>;
   return (
     <Animated.View entering={FadeInDown.duration(300).springify().damping(20)} layout={LinearTransition.springify().damping(20)}>
@@ -61,26 +61,33 @@ export function Card({ children, style, onPress }: { children: React.ReactNode; 
 
 export function Button({ title, onPress, loading, variant = 'primary', disabled, small }: { title: string; onPress: () => void; loading?: boolean; variant?: 'primary' | 'ghost' | 'danger'; disabled?: boolean; small?: boolean }) {
   const off = disabled || loading;
-  const press = usePressScale(0.96);
-  const box: ViewStyle = { maxWidth: '100%', paddingVertical: small ? 9 : 15, paddingHorizontal: small ? 16 : 20, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, minHeight: small ? 36 : 50, flexDirection: 'row', gap: 8 };
-  const color = variant === 'danger' ? colors.danger : '#fff';
-  const label = (
+  const press = usePressScale(0.97);
+  // 44px+ tall even when small, so every button is easy to hit with a thumb
+  const box: ViewStyle = { maxWidth: '100%', paddingVertical: small ? 10 : 15, paddingHorizontal: small ? 16 : 22, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, minHeight: small ? 44 : 52, flexDirection: 'row', gap: 8 };
+  const text = variant === 'primary' ? '#fff' : variant === 'danger' ? colors.danger : colors.primary;
+  const label = (c: string) => (
     <>
-      {loading && <Spinner color={color} />}
-      <AppText style={{ color: variant === 'ghost' ? colors.text : color, fontWeight: '700', fontSize: small ? 13 : 16, textAlign: 'center' }}>{title}</AppText>
+      {loading && <Spinner color={c} />}
+      <AppText style={{ color: c, fontWeight: '700', fontSize: small ? 14 : 16, textAlign: 'center' }}>{title}</AppText>
     </>
   );
   const go = () => { tap(variant === 'danger' ? 'medium' : 'light'); onPress(); };
   const a11y = { accessibilityRole: 'button' as const, accessibilityState: { disabled: !!off, busy: !!loading }, accessibilityLabel: title };
-  if (variant === 'primary') return (
-    <APressable onPress={go} disabled={off} {...press.handlers} {...a11y} style={[{ opacity: off ? 0.5 : 1 }, press.style]}>
-      <LinearGradient colors={gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[box, { elevation: 1 }]}>{label}</LinearGradient>
-    </APressable>
-  );
+  if (variant === 'primary') {
+    // disabled: a flat grey button (a see-through orange one with a shadow drew a box inside the box on Android)
+    if (disabled && !loading) return (
+      <View {...a11y} style={[box, { backgroundColor: colors.border }]}>{label(colors.muted)}</View>
+    );
+    return (
+      <APressable onPress={go} disabled={off} {...press.handlers} {...a11y} style={[{ borderRadius: radius.md }, loading ? { opacity: 0.85 } : shadow, press.style]}>
+        <LinearGradient colors={gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={box}>{label(text)}</LinearGradient>
+      </APressable>
+    );
+  }
   return (
     <APressable onPress={go} disabled={off} {...press.handlers} {...a11y}
-      style={[box, { opacity: off ? 0.5 : 1, borderWidth: 1, borderColor: variant === 'danger' ? colors.danger + 'AA' : colors.border, backgroundColor: variant === 'danger' ? colors.danger + '14' : colors.surface2 }, press.style]}>
-      {label}
+      style={[box, { opacity: off ? 0.45 : 1, borderWidth: 1, borderColor: variant === 'danger' ? colors.danger + '66' : colors.primary + '40', backgroundColor: variant === 'danger' ? colors.danger + '0F' : colors.primary + '0D' }, press.style]}>
+      {label(text)}
     </APressable>
   );
 }
@@ -97,10 +104,10 @@ export function Field({ label, error, ...p }: TextInputProps & { label: string; 
   const focus = useFocusBorder(colors.border, colors.cyan, !!error);
   return (
     <View style={{ gap: 6 }}>
-      <AppText style={{ color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 0.8 }}>{tr(label).toUpperCase()}</AppText>
-      <ATextInput placeholderTextColor="#8A97A8" autoCapitalize="none" selectionColor={colors.cyan} accessibilityLabel={tr(label)} {...p} value={p.value ?? ''} placeholder={p.placeholder ? tr(p.placeholder) : undefined}
+      <AppText style={{ color: colors.text, fontSize: 13.5, fontWeight: '600' }}>{tr(label)}</AppText>
+      <ATextInput placeholderTextColor="#9AA3B0" autoCapitalize="none" selectionColor={colors.cyan} accessibilityLabel={tr(label)} {...p} value={p.value ?? ''} placeholder={p.placeholder ? tr(p.placeholder) : undefined}
         onFocus={(e) => { focus.onFocus(); p.onFocus?.(e); }} onBlur={(e) => { focus.onBlur(); p.onBlur?.(e); }}
-        style={[{ backgroundColor: colors.surface2, color: colors.text, borderRadius: radius.md, borderWidth: 1.5, paddingHorizontal: 14, paddingVertical: 13, fontSize: 16, fontFamily: 'Inter_400Regular' }, focus.style, p.style as any]} />
+        style={[{ backgroundColor: colors.surface, color: colors.text, borderRadius: radius.md, borderWidth: 1.5, paddingHorizontal: 14, paddingVertical: 13, minHeight: 50, fontSize: 16, fontFamily: 'Inter_400Regular' }, focus.style, p.style as any]} />
       {!!error && <Animated.View entering={FadeIn.duration(200)}><AppText style={{ color: colors.danger, fontSize: 12 }}>{error}</AppText></Animated.View>}
     </View>
   );
@@ -124,7 +131,7 @@ export function Chip({ label, active, onPress, tone }: { label: string; active?:
   const body = (
     <AppText style={{ color: tone ? colors[tone] : active ? colors.primary : colors.muted, fontSize: 12.5, fontWeight: active || tone ? '700' : '500' }}>{label}</AppText>
   );
-  const box: ViewStyle = { maxWidth: '100%', paddingHorizontal: 13, paddingVertical: 7, borderRadius: 99, borderWidth: 1, borderColor: c, backgroundColor: tone ? colors[tone] + '1A' : active ? colors.primary + '1F' : 'transparent' };
+  const box: ViewStyle = { maxWidth: '100%', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 99, borderWidth: 1, borderColor: c, backgroundColor: tone ? colors[tone] + '1A' : active ? colors.primary + '1A' : colors.surface };
   if (!onPress) return <View style={box}>{body}</View>;
   return <APressable onPress={() => { tap('light'); onPress(); }} {...press.handlers} accessibilityRole="button" accessibilityState={{ selected: !!active }} style={[box, press.style]}>{body}</APressable>;
 }
@@ -142,8 +149,10 @@ export function Stat({ label, value, tone }: { label: string; value: string | nu
 
 export const Empty = ({ text }: { text: string }) => (
   <Animated.View entering={FadeIn.duration(400)} style={{ padding: 40, alignItems: 'center', gap: 10 }}>
-    <Ionicons name="file-tray-outline" size={36} color={colors.border} />
-    <Muted>{text}</Muted>
+    <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: colors.primary + '12', alignItems: 'center', justifyContent: 'center' }}>
+      <Ionicons name="file-tray-outline" size={30} color={colors.primary} />
+    </View>
+    <Muted style={{ textAlign: 'center', maxWidth: 300 }}>{text}</Muted>
   </Animated.View>
 );
 
@@ -183,8 +192,8 @@ export function MenuLink({ icon, label, onPress, badge }: { icon: keyof typeof I
   return (
     <Animated.View entering={FadeInDown.duration(280)}>
       <APressable onPress={() => { tap('light'); onPress(); }} {...press.handlers} accessibilityRole="button" accessibilityLabel={label}
-        style={[{ flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: radius.lg, padding: 14 }, press.style]}>
-        <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: colors.blue + '22', alignItems: 'center', justifyContent: 'center' }}>
+        style={[{ flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: radius.lg, padding: 14, minHeight: 60, ...shadow }, press.style]}>
+        <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: colors.blue + '14', alignItems: 'center', justifyContent: 'center' }}>
           <Ionicons name={icon} size={19} color={colors.cyan} />
         </View>
         <AppText style={{ color: colors.text, fontSize: 15, flex: 1, fontWeight: '500' }}>{label}</AppText>

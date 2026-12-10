@@ -7,12 +7,13 @@ import { AppText as Text } from '../../src/ui/AppText';
 import { AdBanners } from '../../src/ui/AdBanners';
 import { BasketBar } from '../../src/ui/BasketBar';
 import { ProductGrid } from '../../src/ui/ProductTile';
-import { Chip, Empty, ErrorBox, H2, Loading, Muted, Row, Screen } from '../../src/ui/kit';
+import { SortFilterBar } from '../../src/ui/FilterSheet';
+import { Empty, ErrorBox, H2, Loading, Screen } from '../../src/ui/kit';
 
-const SORTS: [string, string][] = [['relevance', 'Relevance'], ['price_asc', 'Price: low to high'], ['price_desc', 'Price: high to low'], ['discount', 'Discount']];
+const SORTS = [{ value: 'relevance', label: 'Relevance' }, { value: 'price_asc', label: 'Price: low to high' }, { value: 'price_desc', label: 'Price: high to low' }, { value: 'discount', label: 'Discount' }];
 const PRICES: [string, number | undefined, number | undefined][] = [['Any price', undefined, undefined], ['Under ₹100', undefined, 100], ['₹100 – ₹500', 100, 500], ['₹500 – ₹2,000', 500, 2000], ['Over ₹2,000', 2000, undefined]];
 
-/** A category: its sub-categories across the top, then filters (sort, brand, price, in stock) and the products. */
+/** A category: its sub-categories across the top, a Sort / Filter bar (price, brand, availability in a sheet), then the products. */
 export default function CustomerCategory() {
   const params = useLocalSearchParams<{ name?: string; sub?: string; q?: string }>();
   const [sub, setSub] = useState(params.sub ?? '');
@@ -24,8 +25,6 @@ export default function CustomerCategory() {
   const [, lo, hi] = PRICES[price];
   const r = useGet<any>('/customer/products', { category: params.name || undefined, q: params.q || undefined, sub_category: sub || undefined, brand: brand || undefined, sort, min_price: lo, max_price: hi, in_stock: inStock ? '1' : undefined, limit });
   const f = r.data?.facets;
-  const reset = () => { setBrand(''); setSort('relevance'); setPrice(0); setInStock(false); };
-  const filtered = !!brand || sort !== 'relevance' || price !== 0 || inStock;
   return (
     <View style={{ flex: 1 }}>
     <Screen onRefresh={() => r.refetch()} refreshing={r.isRefetching}>
@@ -44,27 +43,15 @@ export default function CustomerCategory() {
           })}
         </ScrollView>
       )}
-      <Muted>Sort</Muted>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} style={{ flexGrow: 0 }}>
-        {SORTS.map(([k, l]) => <Chip key={k} label={l} active={sort === k} onPress={() => setSort(k)} />)}
-      </ScrollView>
-      <Muted>Price</Muted>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} style={{ flexGrow: 0 }}>
-        {PRICES.map(([l], i) => <Chip key={l} label={l} active={price === i} onPress={() => setPrice(i)} />)}
-        <Chip label="In stock only" active={inStock} onPress={() => setInStock(!inStock)} />
-      </ScrollView>
-      {!!f?.brands.length && (<>
-        <Muted>Brand</Muted>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} style={{ flexGrow: 0 }}>
-          <Chip label="All brands" active={brand === ''} onPress={() => setBrand('')} />
-          {f.brands.map((b: any) => <Chip key={b.name} label={`${b.name} (${b.products})`} active={brand === b.name} onPress={() => setBrand(brand === b.name ? '' : b.name)} />)}
-        </ScrollView>
-      </>)}
-      <Row style={{ justifyContent: 'space-between' }}>
-        <Muted>{r.data ? `${r.data.total} ${r.data.total === 1 ? 'product' : 'products'}` : ''}</Muted>
-        {filtered && <Pressable onPress={reset} hitSlop={8}><Text style={{ color: colors.primary, fontWeight: '700' }}>Clear filters</Text></Pressable>}
-      </Row>
-      {r.isLoading ? <Loading /> : r.error ? <ErrorBox error={r.error} retry={r.refetch} /> : !r.data.products.length ? <Empty text="No products match these filters" /> : (<>
+      <SortFilterBar sorts={SORTS} sort={sort} onSort={setSort} total={r.data?.total}
+        groups={[
+          { key: 'price', title: 'Price', options: PRICES.slice(1).map(([l], i) => ({ value: String(i + 1), label: l })) },
+          ...(f?.brands.length ? [{ key: 'brand', title: 'Brand', options: f.brands.map((b: any) => ({ value: b.name, label: b.name, count: b.products })) }] : []),
+          { key: 'stock', title: 'Availability', options: [{ value: '1', label: 'In stock only' }] },
+        ]}
+        values={{ price: price ? String(price) : '', brand, stock: inStock ? '1' : '' }}
+        onApply={(v) => { setPrice(Number(v.price || 0)); setBrand(v.brand ?? ''); setInStock(v.stock === '1'); }} />
+      {r.isLoading ? <Loading /> : r.error ? <ErrorBox error={r.error} retry={r.refetch} /> : !r.data.products.length ? <Empty text="No products match these filters. Try removing a filter." /> : (<>
         <ProductGrid products={r.data.products} />
         {r.data.total > r.data.products.length && <Pressable onPress={() => setLimit(limit + 30)} style={{ alignItems: 'center', padding: 12 }}><Text style={{ color: colors.primary, fontWeight: '800' }}>Show more</Text></Pressable>}
       </>)}
