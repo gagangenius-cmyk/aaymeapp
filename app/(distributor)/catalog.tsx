@@ -1,5 +1,6 @@
+import { Ionicons } from '@expo/vector-icons';
+import { View } from 'react-native';
 import React, { useState } from 'react';
-import { SearchScan } from '../../src/ui/SearchScan';
 import { useRouter } from 'expo-router';
 import { mediaUrl } from '../../src/lib/api';
 import { ProductImage } from '../../src/ui/ProductImage';
@@ -8,6 +9,7 @@ import { Alert } from '../../src/ui/alert';
 import { PromptModal, usePrompt } from '../../src/ui/PromptModal';
 import { Body, Button, Card, Chip, Empty, ErrorBox, H1, inr, Loading, Muted, Row, Screen, Tabs } from '../../src/ui/kit';
 import { SearchBar } from '../../src/ui/SearchBar';
+import { colors } from '../../src/lib/theme';
 
 const FILTERS = [['', 'All'], ['active', 'Active'], ['low', 'Low stock'], ['out', 'Out of stock'], ['hidden', 'Hidden']] as const;
 
@@ -49,23 +51,29 @@ export default function Catalog() {
         </Card>
       )}
       <SearchBar value={text} onChange={setText} placeholder="Name, brand, SKU or barcode" scan />
-      <SearchScan onCode={setText} />
       <Tabs options={FILTERS} value={status} onChange={setStatus} />
       {q.data?.summary && <Muted>{q.data.summary.total} products · {q.data.summary.low_stock} low · {q.data.summary.out_of_stock} out of stock</Muted>}
       {q.isLoading ? <Loading /> : q.error ? <ErrorBox error={q.error} retry={q.refetch} /> : !q.data.products.length ? <Empty text="No products" /> :
         q.data.products.map((p: any) => (
-          <Card key={p.id} style={picked.includes(p.id) ? { borderColor: '#2874F0' } : undefined}
+          <Card key={p.id} style={picked.includes(p.id) ? { borderColor: colors.primary, borderWidth: 1.5 } : undefined}
             onPress={() => (selecting ? toggle(p.id) : router.push({ pathname: '/product-form', params: { id: String(p.id) } }))}>
-            <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
-              {selecting && <Chip label={picked.includes(p.id) ? '✓' : '○'} active={picked.includes(p.id)} />}
-              <ProductImage uri={mediaUrl(p.image_url)} size={64} />
-              <Body style={{ fontWeight: '700', flex: 1 }}>{p.display_name}</Body>
-              {p.review_status !== 'approved' && <Chip label={p.review_status === 'pending' ? 'Waiting for approval' : 'Rejected'} tone={p.review_status === 'pending' ? 'warn' : 'danger'} />}
+            <Row style={{ flexWrap: 'nowrap', alignItems: 'flex-start', gap: 12 }}>
+              {selecting && <Ionicons name={picked.includes(p.id) ? 'checkbox' : 'square-outline'} size={26} color={picked.includes(p.id) ? colors.primary : colors.muted} />}
+              <ProductImage uri={mediaUrl(p.image_url)} size={64} style={{ opacity: p.is_active ? 1 : 0.5 }} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap', alignItems: 'flex-start' }}>
+                  <Body style={{ fontWeight: '700', flex: 1 }}>{p.display_name}</Body>
+                  <Body style={{ fontWeight: '800' }}>{inr(p.price)}</Body>
+                </Row>
+                <Muted>{`per ${p.unit} · GST ${p.gst_rate_bps / 100}% · MOQ ${p.min_order_qty}`}</Muted>
+                <Row style={{ gap: 6 }}>
+                  <Chip label={p.stock_qty <= 0 ? 'Out of stock' : `Stock ${p.stock_qty}${p.reserved_qty ? ` (${p.reserved_qty} reserved)` : ''}`} tone={p.stock_qty <= 0 ? 'danger' : undefined} />
+                  {!p.is_active && <Chip label="Hidden" />}
+                  {p.review_status !== 'approved' && <Chip label={p.review_status === 'pending' ? 'Waiting for approval' : 'Rejected'} tone={p.review_status === 'pending' ? 'warn' : 'danger'} />}
+                </Row>
+                {p.review_note ? <Muted>Reviewer: {p.review_note}</Muted> : null}
+              </View>
             </Row>
-            <Muted>{inr(p.price)}/{p.unit} · GST {p.gst_rate_bps / 100}% · MOQ {p.min_order_qty}</Muted>
-            <Muted style={{ color: p.stock_qty <= 0 ? '#D93A55' : undefined }}>Stock {p.stock_qty}{p.reserved_qty ? ` (${p.reserved_qty} reserved)` : ''}{p.is_active ? '' : ' · hidden'}</Muted>
-            {p.review_note ? <Muted>Reviewer: {p.review_note}</Muted> : null}
-            {!selecting && <Row><Button small variant="ghost" title="Edit" onPress={() => router.push({ pathname: '/product-form', params: { id: String(p.id) } })} /></Row>}
           </Card>
         ))}
       <PromptModal {...prompt.props} />

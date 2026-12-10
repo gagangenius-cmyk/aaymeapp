@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Linking } from 'react-native';
+import { Linking, View } from 'react-native';
 import { Alert } from '../../src/ui/alert';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { api } from '../../src/lib/api';
@@ -7,9 +7,10 @@ import { useAuth } from '../../src/lib/auth';
 import { useGet, useSend } from '../../src/lib/hooks';
 import { STATUS_TONE } from '../../src/ui/OrdersScreen';
 import { PaymentSchedule } from '../../src/ui/PaymentSchedule';
-import { Body, Button, Card, Chip, ErrorBox, H2, inr, Loading, Muted, Row, Screen } from '../../src/ui/kit';
-import { statusLabel, when } from '../../src/ui/OrderBits';
+import { Body, Button, Card, Chip, ErrorBox, H2, inr, Loading, Muted, Row, Screen, Notice } from '../../src/ui/kit';
+import { statusLabel, when, StatusIcon } from '../../src/ui/OrderBits';
 import { colors } from '../../src/lib/theme';
+import { Stepper } from '../../src/ui/ProductTile';
 
 type Action = { to: string; label: string; danger?: boolean };
 
@@ -57,8 +58,11 @@ export default function OrderDetail() {
   return (
     <Screen onRefresh={q.refetch} refreshing={q.isRefetching}>
       <Card>
-        <Row style={{ justifyContent: 'space-between' }}><H2>Order #{o.id}</H2><Chip label={statusLabel(o.status)} tone={STATUS_TONE[o.status]} /></Row>
-        <Muted>{o.retailer_name}</Muted>
+        <Row style={{ flexWrap: 'nowrap', gap: 12 }}>
+          <StatusIcon status={o.status} />
+          <View style={{ flex: 1 }}><H2>{`Order #${o.id}`}</H2><Muted>{o.retailer_name}</Muted></View>
+          <Chip label={statusLabel(o.status)} tone={STATUS_TONE[o.status]} />
+        </Row>
         {o.salesperson_name ? <Muted>Sales person: {o.salesperson_name}</Muted> : null}
         <Muted>Distributor: {o.distributor_name}</Muted>
         <Row>
@@ -67,23 +71,28 @@ export default function OrderDetail() {
           {o.invoice_no ? <Chip label={`Invoice ${o.invoice_no}`} /> : null}
           <Chip label={o.bill_type === 'plain' ? 'Plain bill (no GST)' : 'GST bill'} />
         </Row>
-        <Body style={{ fontWeight: '800', fontSize: 20 }}>{inr(o.total)}</Body>
+        <Body style={{ fontWeight: '800', fontSize: 24 }}>{inr(o.total)}</Body>
         {o.is_adjusted && <Muted>Quantities were adjusted when accepting.</Muted>}
         {o.assigned_employee_name ? <Muted>{o.assigned_employee_kind === 'sales' ? 'Sales person' : 'Delivery person'}: {o.assigned_employee_name}{o.deliver_on ? ` · deliver on ${o.deliver_on}` : ''}</Muted> : null}
-        {cod && o.status !== 'delivered' && role !== 'retailer' && <Muted style={{ color: colors.warn }}>Collect {inr(o.total)} in cash on delivery.</Muted>}
+        {cod && o.status !== 'delivered' && role !== 'retailer' && <Notice tone="warn">{`Collect ${inr(o.total)} in cash on delivery.`}</Notice>}
       </Card>
 
       <PaymentSchedule orderId={o.id} role={role as string} status={o.status} />
 
       {!adjusting && !!actions.length && (
-        <Row>
-          {actions.map((a) => <Button key={a.to} small variant={a.danger ? 'danger' : 'primary'} title={a.label} loading={move.isPending} onPress={() => confirm(a)} />)}
-          {o.status === 'placed' && role === 'distributor' && <Button small variant="ghost" title="Accept less…" onPress={startAdjust} />}
-        </Row>
+        <View style={{ gap: 8 }}>
+          {/* the main next step is one big button; refusing or adjusting sits underneath */}
+          {actions.filter((a) => !a.danger).map((a) => <Button key={a.to} title={a.label} loading={move.isPending} onPress={() => confirm(a)} />)}
+          <Row>
+            {o.status === 'placed' && role === 'distributor' && <Button small variant="ghost" title="Accept less…" onPress={startAdjust} />}
+            {actions.filter((a) => a.danger).map((a) => <Button key={a.to} small variant="danger" title={a.label} loading={move.isPending} onPress={() => confirm(a)} />)}
+          </Row>
+        </View>
       )}
 
       {canAssign && (
         <Card>
+          <H2>Delivery</H2>
           <Muted>Who delivers{o.assigned_employee_id ? '' : ' (none yet)'} and on which day</Muted>
           <Row>{[0, 1, 2, 3].map((n) => <Chip key={n} label={n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : dateOf(n).slice(5)} active={day === n} onPress={() => setDay(n)} />)}</Row>
           <Row>{(team.data?.employees ?? []).filter((e: any) => e.is_active).map((e: any) => (
@@ -99,26 +108,42 @@ export default function OrderDetail() {
         {o.invoice_no && <Button small variant="ghost" title="Invoice" onPress={openInvoice} />}
       </Row>
 
-      <H2>Items</H2>
-      {o.items.map((i: any) => (
-        <Card key={i.product_id}>
-          <Body>{i.name}</Body>
+      <H2>{`Items (${o.items.length})`}</H2>
+      <Card style={{ gap: 0, paddingVertical: 4 }}>
+      {o.items.map((i: any, n: number) => (
+        <View key={i.product_id} style={{ paddingVertical: 12, gap: 4, borderTopWidth: n ? 1 : 0, borderColor: colors.border }}>
+          <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap', alignItems: 'flex-start' }}>
+            <Body style={{ flex: 1, fontWeight: '600' }}>{i.name}</Body>
+            {!adjusting && <Body style={{ fontWeight: '800' }}>{inr(i.line_total)}</Body>}
+          </Row>
           <Muted>{i.qty}{i.ordered_qty !== i.qty ? ` of ${i.ordered_qty}` : ''} × {inr(i.unit_price)} · GST {i.gst_rate_bps / 100}%{i.price_list ? ` · ${i.price_list}` : ''}</Muted>
           {i.standard_unit_price != null && Number(i.standard_unit_price) !== Number(i.unit_price) && <Muted>Standard price {inr(i.standard_unit_price)}</Muted>}
-          {adjusting ? (
-            <Row>
-              <Button small variant="ghost" title="−" onPress={() => setQty({ ...qty, [i.product_id]: Math.max(0, (qty[i.product_id] ?? i.qty) - 1) })} />
-              <Body style={{ minWidth: 40, textAlign: 'center' }}>{qty[i.product_id] ?? i.qty}</Body>
-              <Button small variant="ghost" title="+" onPress={() => setQty({ ...qty, [i.product_id]: Math.min(i.qty, (qty[i.product_id] ?? i.qty) + 1) })} />
-              <Muted>ship of {i.qty}</Muted>
+          {adjusting && (
+            <Row style={{ flexWrap: 'nowrap' }}>
+              <View style={{ width: 130 }}><Stepper qty={qty[i.product_id] ?? i.qty} onChange={(v) => setQty({ ...qty, [i.product_id]: Math.max(0, Math.min(i.qty, v)) })} /></View>
+              <Muted>{`ship of ${i.qty}`}</Muted>
             </Row>
-          ) : <Body style={{ fontWeight: '700' }}>{inr(i.line_total)}</Body>}
-        </Card>
+          )}
+        </View>
       ))}
+      </Card>
       {adjusting && <Row><Button title="Accept with these quantities" onPress={acceptAdjusted} loading={move.isPending} /><Button variant="ghost" title="Cancel" onPress={() => setAdjusting(false)} /></Row>}
 
       <H2>History</H2>
-      {o.events.map((e: any, n: number) => <Muted key={n}>{when(e.created_at)} · {statusLabel(e.to_status)}</Muted>)}
+      <Card style={{ gap: 0 }}>
+        {o.events.map((e: any, n: number) => (
+          <View key={n} style={{ flexDirection: 'row', gap: 12 }}>
+            <View style={{ alignItems: 'center', width: 14 }}>
+              <View style={{ width: 12, height: 12, borderRadius: 6, marginTop: 4, backgroundColor: n === o.events.length - 1 ? colors.primary : colors.border }} />
+              {n < o.events.length - 1 && <View style={{ flex: 1, width: 2, backgroundColor: colors.border }} />}
+            </View>
+            <View style={{ flex: 1, paddingBottom: n < o.events.length - 1 ? 14 : 0 }}>
+              <Body style={{ fontWeight: '600' }}>{statusLabel(e.to_status)}</Body>
+              <Muted>{when(e.created_at)}</Muted>
+            </View>
+          </View>
+        ))}
+      </Card>
     </Screen>
   );
 }

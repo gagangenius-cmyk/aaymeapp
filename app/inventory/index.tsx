@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { SearchScan } from '../../src/ui/SearchScan';
 import { useRouter } from 'expo-router';
 import { fieldErrors, useGet, useSend } from '../../src/lib/hooks';
 import { Body, Button, Card, Chip, Empty, ErrorBox, Field, H2, inr, Loading, Muted, Row, Screen, Stat } from '../../src/ui/kit';
@@ -50,7 +49,6 @@ export default function Inventory() {
 
       <H2>Stock by product</H2>
       <SearchBar value={text} onChange={setText} placeholder="Name, SKU or barcode" scan />
-      <SearchScan onCode={setText} />
       <Row><Chip label="Low stock only" active={low} onPress={() => setLow(!low)} /><Button small variant="ghost" title="Movements" onPress={() => router.push('/inventory/movements')} /><Button small variant="ghost" title="Stock check" onPress={() => router.push({ pathname: '/recon', params: { path: '/inventory/reconciliation' } })} /></Row>
       {pos.isLoading ? <Loading /> : pos.error ? <ErrorBox error={pos.error} retry={pos.refetch} /> : !pos.data.positions.length ? <Empty text="No products" /> :
         pos.data.positions.map((p: any) => (

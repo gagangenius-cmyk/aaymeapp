@@ -5,6 +5,7 @@ import { goBack } from '../../src/lib/nav';
 import { Alert } from '../../src/ui/alert';
 import { Scanner } from '../../src/ui/Scanner';
 import { Body, Button, Card, Field, H2, Muted, Screen } from '../../src/ui/kit';
+import { colors } from '../../src/lib/theme';
 
 /** Scan any AAYME store's QR code: the store opens with its full menu, and the customer is added to its customer list. */
 export default function ScanStore() {
@@ -28,7 +29,7 @@ export default function ScanStore() {
       </Card>
       <Field label="Store code" value={code} onChangeText={setCode} autoCapitalize="characters" placeholder="e.g. 7A3F9C21" />
       <Button variant="ghost" title="Open store" loading={busy} disabled={code.trim().length < 4} onPress={() => open(code.trim())} />
-      <Body style={{ color: '#6B7A90', fontSize: 12 }}>Once you open a store, it is added to your stores.</Body>
+      <Body style={{ color: colors.muted, fontSize: 12 }}>Once you open a store, it is added to your stores.</Body>
       <Scanner visible={scan} types={['qr']} title="Scan the store's QR code" onCode={open} onClose={() => { setScan(false); goBack(router); }} />
     </Screen>
   );

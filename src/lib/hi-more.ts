@@ -654,4 +654,11 @@ export const HI_MORE: Record<string, string> = {
   "Online payment": "ऑनलाइन भुगतान",
   "Reversal": "उलटी एंट्री",
   "All settled": "सब चुकता",
+  "Placed": "ऑर्डर हुआ",
+  "On the way": "रास्ते में",
+  "Deliver to": "यहां डिलीवर करें",
+  "This order was cancelled.": "यह ऑर्डर रद्द हो गया।",
+  "The store could not take this order.": "स्टोर यह ऑर्डर नहीं ले सका।",
+  "Or search by name (2+ letters)": "या नाम से खोजें (2+ अक्षर)",
+  "Clear bill": "बिल साफ़ करें",
 };

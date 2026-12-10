@@ -148,10 +148,11 @@ export function Tabs<T>({ options, value, onChange }: { options: ReadonlyArray<R
 export const Row = ({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) => <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }, style]}>{children}</View>;
 
 export function Stat({ label, value, tone }: { label: string; value: string | number; tone?: 'ok' | 'warn' | 'danger' }) {
+  const c = tone ? colors[tone] : colors.primary;
   return (
-    <Card style={{ flex: 1, minWidth: 140 }}>
-      <Muted>{label}</Muted>
-      <AppText style={{ color: tone ? colors[tone] : colors.text, fontSize: 23, fontWeight: '800', letterSpacing: -0.4 }}>{value}</AppText>
+    <Card style={{ flex: 1, minWidth: 140, gap: 4, borderLeftWidth: 4, borderLeftColor: c }}>
+      <Muted numberOfLines={1}>{label}</Muted>
+      <AppText numberOfLines={1} adjustsFontSizeToFit style={{ color: tone ? colors[tone] : colors.text, fontSize: 22, fontWeight: '800', letterSpacing: -0.4 }}>{value}</AppText>
     </Card>
   );
 }

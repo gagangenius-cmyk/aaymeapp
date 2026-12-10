@@ -1,3 +1,4 @@
+import { View } from 'react-native';
 import React, { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
@@ -7,6 +8,9 @@ import { toast } from '../../src/ui/Toast';
 import { Alert } from '../../src/ui/alert';
 import { Scanner, PRODUCT_CODES } from '../../src/ui/Scanner';
 import { Body, Button, Card, Chip, Empty, Field, H2, inr, Muted, Row, Screen, Tabs } from '../../src/ui/kit';
+import { Stepper } from '../../src/ui/ProductTile';
+import { colors } from '../../src/lib/theme';
+import { SearchBar } from '../../src/ui/SearchBar';
 
 interface Line { product: any; qty: number }
 const MODES: [string, string][] = [['cash', 'Cash'], ['card', 'Card'], ['upi', 'UPI']];
@@ -47,22 +51,26 @@ export default function Pos() {
 
   return (
     <Screen>
-      <Row><Button title="Scan an item" onPress={() => setScan(true)} /><Button variant="ghost" title="Day book" onPress={() => router.push('/store/daybook')} /></Row>
-      <Field label="Or search by name" value={text} onChangeText={setText} placeholder="Type at least 2 letters" />
+      <Row style={{ flexWrap: 'nowrap' }}><View style={{ flex: 1.4 }}><Button title="Scan an item" onPress={() => setScan(true)} /></View><View style={{ flex: 1 }}><Button variant="ghost" title="Day book" onPress={() => router.push('/store/daybook')} /></View></Row>
+      <SearchBar value={text} onChange={setText} placeholder="Or search by name (2+ letters)" />
       {text.trim().length >= 2 && (find.data?.products ?? []).map((p: any) => (
         <Card key={p.id} onPress={() => { add(p); setText(''); }}><Row style={{ justifyContent: 'space-between' }}><Body style={{ flex: 1, fontWeight: '700' }}>{p.name}</Body><Body>{inr(p.price)}</Body></Row><Muted>Stock {p.stock_qty}</Muted></Card>
       ))}
 
       <H2>Items in this bill</H2>
-      {!lines.length ? <Empty text="Scan the first item" /> : lines.map((l) => (
-        <Card key={l.product.id}>
-          <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}><Body style={{ flex: 1, fontWeight: '700' }}>{l.product.name}</Body><Body style={{ fontWeight: '800' }}>{inr(Number(l.product.price) * l.qty)}</Body></Row>
-          <Row style={{ justifyContent: 'space-between' }}>
-            <Muted>{inr(l.product.price)} each</Muted>
-            <Row style={{ gap: 6, flexWrap: 'nowrap' }}><Button small variant="ghost" title="−" onPress={() => setQty(l.product.id, l.qty - 1)} /><Body style={{ minWidth: 24, textAlign: 'center', fontWeight: '800' }}>{l.qty}</Body><Button small variant="ghost" title="+" disabled={l.qty >= l.product.stock_qty} onPress={() => setQty(l.product.id, l.qty + 1)} /></Row>
-          </Row>
+      {!lines.length ? <Empty text="Scan the first item" /> : (
+        <Card style={{ gap: 0, paddingVertical: 4 }}>
+          {lines.map((l, n) => (
+            <View key={l.product.id} style={{ paddingVertical: 12, gap: 6, borderTopWidth: n ? 1 : 0, borderColor: colors.border }}>
+              <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}><Body style={{ flex: 1, fontWeight: '600' }}>{l.product.name}</Body><Body style={{ fontWeight: '800' }}>{inr(Number(l.product.price) * l.qty)}</Body></Row>
+              <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
+                <Muted>{`${inr(l.product.price)} each`}</Muted>
+                <View style={{ width: 124 }}><Stepper qty={l.qty} onChange={(q) => setQty(l.product.id, Math.min(q, l.product.stock_qty))} /></View>
+              </Row>
+            </View>
+          ))}
         </Card>
-      ))}
+      )}
 
       {!!lines.length && (<>
         <Field label="Discount (INR, optional)" value={discount} onChangeText={setDiscount} keyboardType="decimal-pad" />
@@ -71,11 +79,12 @@ export default function Pos() {
         <Card>
           <Row style={{ justifyContent: 'space-between' }}><Muted>Items</Muted><Body>{inr(total)}</Body></Row>
           {off > 0 && <Row style={{ justifyContent: 'space-between' }}><Muted>Discount</Muted><Body>− {inr(off)}</Body></Row>}
-          <Row style={{ justifyContent: 'space-between' }}><Body style={{ fontWeight: '800' }}>Total</Body><Body style={{ fontWeight: '800', fontSize: 22 }}>{inr(total - off)}</Body></Row>
+          <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 4 }} />
+          <Row style={{ justifyContent: 'space-between' }}><Body style={{ fontWeight: '800' }}>Total</Body><Body style={{ fontWeight: '800', fontSize: 24 }}>{inr(total - off)}</Body></Row>
         </Card>
         <Row><Field label="Customer name (optional)" value={name} onChangeText={setName} autoCapitalize="words" style={{ minWidth: 160 }} /><Field label="Mobile (optional)" value={phone} onChangeText={(v) => setPhone(v.replace(/\D/g, ''))} keyboardType="phone-pad" maxLength={10} style={{ minWidth: 140 }} /></Row>
         <Button title="Save and make the bill" onPress={save} loading={busy} />
-        <Button variant="ghost" title="Clear" onPress={() => setLines([])} />
+        <Button variant="danger" title="Clear bill" onPress={() => setLines([])} />
       </>)}
       <Scanner visible={scan} types={PRODUCT_CODES} title="Scan an item" onClose={() => setScan(false)} onCode={scanned} />
     </Screen>

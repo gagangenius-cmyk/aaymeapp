@@ -1,10 +1,11 @@
 import React from 'react';
-import { Linking } from 'react-native';
+import { Linking, View } from 'react-native';
+import { colors } from '../../src/lib/theme';
 import { useLocalSearchParams } from 'expo-router';
 import { useGet, useSend } from '../../src/lib/hooks';
 import { Alert } from '../../src/ui/alert';
-import { Body, Button, Card, Chip, ErrorBox, H2, inr, Loading, Muted, Row, Screen } from '../../src/ui/kit';
-import { statusLabel, when } from '../../src/ui/OrderBits';
+import { Body, Button, Card, Chip, ErrorBox, H2, inr, Loading, Muted, Notice, Row, Screen } from '../../src/ui/kit';
+import { OrderTracker, StatusIcon, statusLabel, when } from '../../src/ui/OrderBits';
 
 const TONE: Record<string, 'ok' | 'warn' | 'danger' | undefined> = { placed: 'warn', delivered: 'ok', cancelled: 'danger', rejected: 'danger' };
 
@@ -19,23 +20,35 @@ export default function CustomerOrder() {
   return (
     <Screen onRefresh={q.refetch} refreshing={q.isRefetching}>
       <Card>
-        <Row style={{ justifyContent: 'space-between' }}><H2>Order #{o.id}</H2><Chip label={statusLabel(o.status)} tone={TONE[o.status]} /></Row>
-        <Muted>{o.store_name}</Muted>
-        <Muted>{when(o.created_at)}</Muted>
-        <Body style={{ fontWeight: '800', fontSize: 22 }}>{inr(o.total)}</Body>
-        <Muted>{o.payment_method === 'cod' ? 'Cash on delivery' : 'UPI'} · {o.payment_status === 'paid' ? 'paid' : 'payment pending'}</Muted>
-        {!!o.delivery_address && <Muted>Deliver to: {o.delivery_address}</Muted>}
+        <Row style={{ flexWrap: 'nowrap', gap: 12 }}>
+          <StatusIcon status={o.status} />
+          <View style={{ flex: 1 }}><H2>{o.store_name}</H2><Muted>{`Order #${o.id} · ${when(o.created_at)}`}</Muted></View>
+          <Chip label={statusLabel(o.status)} tone={TONE[o.status]} />
+        </Row>
+        <View style={{ height: 8 }} />
+        <OrderTracker status={o.status} />
       </Card>
-      <H2>Items</H2>
-      {o.items.map((i: any) => <Card key={i.id}><Row style={{ justifyContent: 'space-between' }}><Body style={{ flex: 1 }}>{i.name} × {i.qty}</Body><Body style={{ fontWeight: '700' }}>{inr(i.line_total)}</Body></Row></Card>)}
+      {(o.status === 'cancelled' || o.status === 'rejected') && <Notice>{o.status === 'cancelled' ? 'This order was cancelled.' : 'The store could not take this order.'}</Notice>}
+      {!!o.delivery_address && <Card><Muted>Deliver to</Muted><Body>{o.delivery_address}</Body></Card>}
+
+      <H2>{`Items (${o.items.length})`}</H2>
+      <Card style={{ gap: 0, paddingVertical: 4 }}>
+        {o.items.map((i: any, n: number) => (
+          <Row key={i.id} style={{ justifyContent: 'space-between', flexWrap: 'nowrap', paddingVertical: 12, borderTopWidth: n ? 1 : 0, borderColor: colors.border }}>
+            <Body style={{ flex: 1 }}>{`${i.name} × ${i.qty}`}</Body><Body style={{ fontWeight: '700' }}>{inr(i.line_total)}</Body>
+          </Row>
+        ))}
+      </Card>
+      <H2>Bill details</H2>
       <Card>
-        <Row style={{ justifyContent: 'space-between' }}><Muted>Items</Muted><Body>{inr(o.subtotal)}</Body></Row>
-        <Row style={{ justifyContent: 'space-between' }}><Muted>Delivery</Muted><Body>{Number(o.delivery_fee) ? inr(o.delivery_fee) : 'Free'}</Body></Row>
+        <Row style={{ justifyContent: 'space-between' }}><Muted>Items total</Muted><Body>{inr(o.subtotal)}</Body></Row>
+        <Row style={{ justifyContent: 'space-between' }}><Muted>Delivery fee</Muted><Body style={!Number(o.delivery_fee) ? { color: colors.green, fontWeight: '700' } : undefined}>{Number(o.delivery_fee) ? inr(o.delivery_fee) : 'Free'}</Body></Row>
+        <View style={{ height: 1, backgroundColor: colors.border, marginVertical: 4 }} />
+        <Row style={{ justifyContent: 'space-between' }}><Body style={{ fontWeight: '800' }}>Total</Body><Body style={{ fontWeight: '800', fontSize: 18 }}>{inr(o.total)}</Body></Row>
+        <Muted style={{ color: o.payment_status === 'paid' ? colors.green : colors.warn, fontWeight: '600' }}>{`${o.payment_method === 'cod' ? 'Cash on delivery' : 'UPI'} · ${o.payment_status === 'paid' ? 'Paid' : 'Payment pending'}`}</Muted>
       </Card>
-      <Row>
-        {!!o.store_phone && <Button small variant="ghost" title="Call the store" onPress={() => Linking.openURL(`tel:${o.store_phone}`)} />}
-        {o.status === 'placed' && <Button small variant="danger" title="Cancel order" loading={cancel.isPending} onPress={() => Alert.alert('Cancel this order?', `Order #${o.id}`, [{ text: 'Back', style: 'cancel' }, { text: 'Cancel order', style: 'destructive', onPress: () => cancel.mutate({}) }])} />}
-      </Row>
+      {!!o.store_phone && <Button variant="ghost" title="Call the store" onPress={() => Linking.openURL(`tel:${o.store_phone}`)} />}
+      {o.status === 'placed' && <Button variant="danger" title="Cancel order" loading={cancel.isPending} onPress={() => Alert.alert('Cancel this order?', `Order #${o.id}`, [{ text: 'Back', style: 'cancel' }, { text: 'Cancel order', style: 'destructive', onPress: () => cancel.mutate({}) }])} />}
     </Screen>
   );
 }

@@ -50,3 +50,30 @@ export function day(iso: string | Date) {
   const d = new Date(iso);
   return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 }
+
+const STEPS: [string, string][] = [['placed', 'Placed'], ['accepted', 'Accepted'], ['out_for_delivery', 'On the way'], ['delivered', 'Delivered']];
+
+/** Placed → Accepted → On the way → Delivered, with the steps done filled in. A cancelled or rejected order says so instead. */
+export function OrderTracker({ status }: { status: string }) {
+  if (status === 'cancelled' || status === 'rejected') return null;
+  const at = Math.max(0, STEPS.findIndex(([k]) => k === (status === 'dispatched' ? 'out_for_delivery' : status)));
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'flex-start' }} accessibilityLabel={`Order status: ${statusLabel(status)}`}>
+      {STEPS.map(([k, label], i) => {
+        const done = i <= at;
+        return (
+          <View key={k} style={{ flex: 1, alignItems: 'center' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', width: '100%' }}>
+              <View style={{ flex: 1, height: 3, backgroundColor: i === 0 ? 'transparent' : i <= at ? colors.green : colors.border }} />
+              <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: done ? colors.green : colors.surface, borderWidth: 2, borderColor: done ? colors.green : colors.border, alignItems: 'center', justifyContent: 'center' }}>
+                {done && <Ionicons name="checkmark" size={14} color="#fff" />}
+              </View>
+              <View style={{ flex: 1, height: 3, backgroundColor: i === STEPS.length - 1 ? 'transparent' : i < at ? colors.green : colors.border }} />
+            </View>
+            <Text style={{ fontSize: 11.5, marginTop: 6, color: done ? colors.text : colors.muted, fontWeight: i === at ? '800' : '500', textAlign: 'center' }}>{label}</Text>
+          </View>
+        );
+      })}
+    </View>
+  );
+}

@@ -2,6 +2,7 @@ import React from 'react';
 import { useRouter } from 'expo-router';
 import { useGet } from '../../src/lib/hooks';
 import { Body, Button, Card, ErrorBox, H1, H2, inr, Loading, Muted, Row, Screen, Stat } from '../../src/ui/kit';
+import { colors } from '../../src/lib/theme';
 
 /** A team member's own dashboard: deliveries, their shops and what those owe, orders from those shops, what they collected, visits made. */
 export default function EmployeeDashboard() {
@@ -53,7 +54,7 @@ export default function EmployeeDashboard() {
           <Stat label="Visits today" value={d.visits.today} />
           <Stat label="Visits this month" value={d.visits.month} />
         </Row>
-        <Body style={{ color: '#6B7A90', fontSize: 12 }}>Today and this month are counted in Indian time.</Body>
+        <Body style={{ color: colors.muted, fontSize: 12 }}>Today and this month are counted in Indian time.</Body>
       </>)}
     </Screen>
   );
