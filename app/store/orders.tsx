@@ -58,6 +58,11 @@ export default function StoreOrders() {
                   {detail.data.network.commission ? ` · charged ${inr(detail.data.network.commission)}` : ' · charged when delivered and paid'}
                 </Muted>
               )}
+              {!!detail.data.partner && (
+                <Muted style={{ color: colors.warn }}>
+                  {`Brought by partner ${detail.data.partner.shop ?? ''} (${detail.data.partner.via === 'lead' ? 'their lead' : 'their offer code'}). Incentive ${inr(detail.data.partner.incentive)}${detail.data.partner.status === 'earned' ? ' · due' : detail.data.partner.status === 'cancelled' ? ' · none (cancelled)' : ' · due when delivered and paid'}`}
+                </Muted>
+              )}
               {Number(detail.data.refunded) > 0 && <Muted>Refunded: {inr(detail.data.refunded)}</Muted>}
               {/* the next step is one big button; everything else is a smaller choice underneath */}
               {o.status === 'placed' && <Row style={{ flexWrap: 'nowrap' }}><View style={{ flex: 2 }}><Button title="Accept order" onPress={() => ask(o.id, 'accepted', 'Accept')} /></View><View style={{ flex: 1 }}><Button variant="danger" title="Reject" onPress={() => ask(o.id, 'rejected', 'Reject')} /></View></Row>}

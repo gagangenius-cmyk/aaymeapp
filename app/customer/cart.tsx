@@ -37,7 +37,7 @@ export default function Cart() {
     setBusy(true);
     try {
       const r = await api<any>('/customer/orders', { body: { retailer_id: cart.store_id, items: cart.lines.map((l) => ({ product_id: l.product_id, qty: l.qty })), payment_method: method, address: address.trim(),
-        ...(me.data?.lat != null ? { lat: me.data.lat, lng: me.data.lng } : {}), ...(note.trim() ? { note: note.trim() } : {}) } });
+        ...(me.data?.lat != null ? { lat: me.data.lat, lng: me.data.lng } : {}), ...(note.trim() ? { note: note.trim() } : {}), ...(cart.referral_code ? { referral_code: cart.referral_code } : {}) } });
       clearCart(); qc.invalidateQueries({ queryKey: ['/customer/orders'] }); setDone(r);
     } catch (e: any) { Alert.alert('Order not placed', e.message); void fieldErrors; } finally { setBusy(false); }
   }

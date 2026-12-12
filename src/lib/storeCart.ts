@@ -2,7 +2,8 @@ import { useSyncExternalStore } from 'react';
 
 /** The customer's basket. It belongs to one store: adding from another store starts a new basket. Kept in memory for the session. */
 export interface CartLine { product_id: number; name: string; price: number; unit: string; image_url?: string | null; qty: number; max: number }
-export interface Cart { store_id: number | null; store_name: string; lines: CartLine[] }
+/** referral_code: the partner shop whose shared offer brought this basket (it earns the incentive on the order). */
+export interface Cart { store_id: number | null; store_name: string; lines: CartLine[]; referral_code?: string | null }
 
 let cart: Cart = { store_id: null, store_name: '', lines: [] };
 const subs = new Set<() => void>();
@@ -19,7 +20,10 @@ export function setCartQty(store: { id: number; name: string }, p: { id: number;
   const lines = cart.lines.filter((l) => l.product_id !== p.id);
   const max = p.stock_qty ?? 99;
   if (qty > 0) lines.push({ product_id: p.id, name: p.name, price: Number(p.price), unit: p.unit, image_url: p.image_url ?? null, qty: Math.min(qty, max || 99), max: max || 99 });
-  set({ store_id: lines.length ? store.id : null, store_name: lines.length ? store.name : '', lines });
+  const keep = lines.length && cart.store_id === store.id ? cart.referral_code ?? null : null;     // a new basket forgets the old offer
+  set({ store_id: lines.length ? store.id : null, store_name: lines.length ? store.name : '', lines, referral_code: keep });
   return true;
 }
-export const clearCart = () => set({ store_id: null, store_name: '', lines: [] });
+export const clearCart = () => set({ store_id: null, store_name: '', lines: [], referral_code: null });
+/** Remembers the partner's code for this basket (call right after adding the offer's product). */
+export const setCartReferral = (code: string | null) => set({ ...cart, referral_code: cart.lines.length ? code : null });

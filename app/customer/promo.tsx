@@ -3,6 +3,8 @@ import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { mediaUrl } from '../../src/lib/api';
 import { useGet, useSend } from '../../src/lib/hooks';
+import { setCartQty, setCartReferral } from '../../src/lib/storeCart';
+import { Alert } from '../../src/ui/alert';
 import { colors } from '../../src/lib/theme';
 import { AppText as Text } from '../../src/ui/AppText';
 import { day } from '../../src/ui/OrderBits';
@@ -20,6 +22,13 @@ export default function CustomerPromo() {
   if (q.isLoading) return <Screen><Loading /></Screen>;
   if (q.error) return <Screen><ErrorBox error={q.error} retry={q.refetch} /></Screen>;
   const p = q.data; const t = p.terms;
+  const canBuy = p.running && p.store && p.product && Number(p.product.stock_qty) > 0;
+  function buy() {
+    const ok = setCartQty({ id: p.store.id, name: p.store.name }, { ...p.product, image_url: p.image_url }, 1);
+    if (!ok) return Alert.alert('Basket has other items', 'Your basket has products from another store. Place or clear that order first.');
+    setCartReferral(p.referral_code);
+    router.push('/customer/cart');
+  }
   return (
     <Screen>
       <Card style={{ gap: 10 }}>
@@ -43,6 +52,13 @@ export default function CustomerPromo() {
           {!!p.store.address && <Muted>{p.store.address}</Muted>}
           {!!p.recommended_by && <Muted>{`Recommended by ${p.recommended_by}`}</Muted>}
           <Button small variant="ghost" title="Open the store" onPress={() => router.push({ pathname: '/customer/store', params: { id: String(p.store.id) } })} />
+        </Card>
+      )}
+      {canBuy && (
+        <Card style={{ gap: 8 }}>
+          <H2>Buy in the app</H2>
+          <Muted>Order from the shop with home delivery. Pay cash on delivery or by UPI.</Muted>
+          <Button title={`Buy now · ${inr(p.product.price)}`} onPress={buy} />
         </Card>
       )}
       {!p.running ? <Notice tone="warn">This offer has ended.</Notice> : sent ? (
