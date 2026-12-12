@@ -25,6 +25,8 @@ export default function AdminMore() {
         <MenuLink icon="cash" label="Commission & settlements" onPress={go('/console/commission')} />
         <MenuLink icon="git-network" label="Customer network commission" onPress={go('/console/network')} />
         <MenuLink icon="wallet" label="Partner incentives" onPress={go('/console/incentives')} />
+        <MenuLink icon="briefcase" label="Business network admin" onPress={go('/console/business')} />
+        <MenuLink icon="hand-left" label="Disputes" onPress={go('/console/disputes')} />
         <MenuLink icon="git-compare" label="Reconciliation" onPress={go('/console/reconciliation')} />
         <MenuLink icon="settings" label="Company UPI & payout rules" onPress={go('/console/settings')} />
       </MenuGroup>

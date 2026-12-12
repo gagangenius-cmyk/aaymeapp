@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Linking } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { fieldErrors, useGet, useSend } from '../../src/lib/hooks';
 import { Alert } from '../../src/ui/alert';
 import { Body, Button, Card, Chip, Empty, ErrorBox, Field, H2, inr, Loading, Muted, Row, Screen, Stat } from '../../src/ui/kit';
@@ -20,6 +20,7 @@ const line = (label: string, value: string, strong = false) => (
  */
 export default function StoreIncentives() {
   const params = useLocalSearchParams<{ tab?: string }>();
+  const router = useRouter();
   const [tab, setTab] = useState<'earn' | 'owe'>(params.tab === 'owe' ? 'owe' : 'earn');
   const s = useGet<any>('/store/incentives/summary');
   const earn = useGet<any>('/store/incentives/earnings', undefined, tab === 'earn');
@@ -44,6 +45,7 @@ export default function StoreIncentives() {
   return (
     <Screen onRefresh={() => { s.refetch(); earn.refetch(); owe.refetch(); payouts.refetch(); }} refreshing={s.isRefetching}>
       <Muted>When you bring a customer to another shop's offer (a lead, or an app order with your code), you earn the incentive you agreed to. When partner shops sell your offers, you pay their incentive to AAYME.</Muted>
+      <Button small variant="ghost" title="Report a problem / my claims" onPress={() => router.push('/store/disputes')} />
       <Row style={{ alignItems: 'stretch' }}><Stat label="This month" value={inr(w.this_month)} tone="ok" /><Stat label="Can withdraw" value={inr(w.withdrawable)} tone="ok" /></Row>
 
       <Row>
@@ -56,6 +58,7 @@ export default function StoreIncentives() {
           <H2>Incentive wallet</H2>
           {line('Pending', inr(w.pending))}
           {line('Available', inr(w.available))}
+          {Number(w.held) > 0 && line('On hold by AAYME (being checked)', inr(w.held))}
           {Number(w.to_recover) > 0 && line('Taken back (refunds after payout)', `−${inr(w.to_recover)}`)}
           {Number(w.in_payout) > 0 && line('Being sent to you', inr(w.in_payout))}
           {line('Withdrawn to UPI', inr(w.withdrawn))}
@@ -96,6 +99,7 @@ export default function StoreIncentives() {
                 <Muted>{`${r.source === 'order' ? `App order #${r.order_id}` : 'Lead sold'} · ${r.owner_shop ?? ''} · ${when(r.created_at)}`}</Muted>
                 <Chip label={STATUS[r.status]?.[0] ?? r.status} tone={STATUS[r.status]?.[1]} />
               </Row>
+              <Button small variant="ghost" title="Report a problem" onPress={() => router.push({ pathname: '/store/disputes', params: { kind: 'incentive', ref: String(r.id) } })} />
             </Card>
           ))}
       </>) : (<>

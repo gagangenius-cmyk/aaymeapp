@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Linking, View } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'expo-router';
 import { api } from '../lib/api';
 import { colors } from '../lib/theme';
 import { Alert } from './alert';
@@ -18,6 +19,7 @@ export const LEAD_STATUS: Record<string, [string, 'ok' | 'warn' | 'danger' | und
  */
 export function LeadCard({ l, owner }: { l: any; owner: boolean }) {
   const qc = useQueryClient();
+  const router = useRouter();
   const [selling, setSelling] = useState(false);
   const [amount, setAmount] = useState('');
   const [busy, setBusy] = useState(false);
@@ -56,6 +58,9 @@ export function LeadCard({ l, owner }: { l: any; owner: boolean }) {
           {open && <IconAction icon="checkmark-circle-outline" label="Sold" color={colors.ok} onPress={() => setSelling(true)} />}
           {open && <IconAction icon="close-circle-outline" label="Not sold" color={colors.danger} onPress={() => Alert.alert('Not sold?', 'The partner is told, and another shop may bring this customer later.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Not sold', style: 'destructive', onPress: () => set('lost') }])} />}
         </View>
+      )}
+      {!owner && (l.status === 'lost' || l.status === 'expired' || l.status === 'won') && (
+        <Button small variant="ghost" title="Report a problem" onPress={() => router.push({ pathname: '/store/disputes', params: { kind: 'lead', ref: String(l.id) } })} />
       )}
       {selling && (
         <>

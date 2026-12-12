@@ -17,8 +17,8 @@ const GROUPS: [string, Tile[]][] = [
 
 /** Business Network tiles: a Sub Retailer sees its Main Retailer; any other shop can add Sub Retailers and run coins. */
 const networkGroup = (n: any): [string, Tile[]] => n?.role === 'sub'
-  ? ['Business network', [['ribbon', 'My Main Retailer', '/store/main-retailer'], ['briefcase', 'Business offers', '/store/promote'], ['trending-up', 'Promote', '/store/promote?tab=mine'], ['people-circle', 'Leads', '/store/promote?tab=leads'], ['wallet', 'Incentives', '/store/incentives']]]
-  : ['Business network', [['git-branch', 'Sub Retailers', '/store/subs'], ['medal', 'Coins & codes', '/store/coins'], ['briefcase', 'Business offers', '/store/promote'], ['trending-up', 'Promote', '/store/promote?tab=mine'], ['people-circle', 'Leads', '/store/promote?tab=leads'], ['wallet', 'Incentives', '/store/incentives']]];
+  ? ['Business network', [['ribbon', 'My Main Retailer', '/store/main-retailer'], ['briefcase', 'Business offers', '/store/promote'], ['trending-up', 'Promote', '/store/promote?tab=mine'], ['people-circle', 'Leads', '/store/promote?tab=leads'], ['wallet', 'Incentives', '/store/incentives'], ['hand-left', 'Claims', '/store/disputes']]]
+  : ['Business network', [['git-branch', 'Sub Retailers', '/store/subs'], ['medal', 'Coins & codes', '/store/coins'], ['briefcase', 'Business offers', '/store/promote'], ['trending-up', 'Promote', '/store/promote?tab=mine'], ['people-circle', 'Leads', '/store/promote?tab=leads'], ['wallet', 'Incentives', '/store/incentives'], ['hand-left', 'Claims', '/store/disputes']]];
 
 /** The retailer's online store: the business at a glance, and everything needed to run it. */
 export default function StoreHome() {
