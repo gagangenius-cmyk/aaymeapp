@@ -17,7 +17,9 @@ export default function ScanStore() {
     setScan(false); setBusy(true);
     try {
       const r = await api<any>('/customer/scan', { body: { code: text } });
-      router.replace({ pathname: '/customer/store', params: { id: String(r.store.id) } });
+      // a shop's referral QR opens the offer it shared
+      if (r.type === 'promotion') router.replace({ pathname: '/customer/promo', params: { code: r.referral_code } });
+      else router.replace({ pathname: '/customer/store', params: { id: String(r.store.id) } });
     } catch (e: any) { Alert.alert('Store not opened', e.message, [{ text: 'OK', onPress: () => setScan(false) }]); } finally { setBusy(false); }
   }
   return (
