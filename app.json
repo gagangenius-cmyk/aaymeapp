@@ -19,7 +19,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.aayme.b2b",
-      "versionCode": 45,
+      "versionCode": 46,
       "permissions": [
         "CAMERA",
         "ACCESS_FINE_LOCATION",
