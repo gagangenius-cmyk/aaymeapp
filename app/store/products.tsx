@@ -19,7 +19,7 @@ export default function StoreProducts() {
   return (
     <Screen onRefresh={q.refetch} refreshing={q.isRefetching}>
       <Row style={{ flexWrap: 'nowrap' }}>
-        <View style={{ flex: 1 }}><Button title="+ Add product" onPress={() => router.push('/store/product-form')} /></View>
+        <View style={{ flex: 1 }}><Button title="+ Add product or service" onPress={() => router.push('/store/product-form')} /></View>
         <View style={{ flex: 1 }}><Button variant="ghost" title="From my distributor" onPress={() => router.push('/store/import')} /></View>
       </Row>
       <SearchBar value={text} onChange={setText} placeholder="Name, brand, SKU or barcode" scan />
@@ -32,7 +32,9 @@ export default function StoreProducts() {
               <View style={{ flex: 1, gap: 2 }}>
                 <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}><Body style={{ fontWeight: '700', flex: 1 }}>{p.name}</Body><Body style={{ fontWeight: '800' }}>{inr(p.price)}</Body></Row>
                 <Muted>{p.category ?? 'No category'}{p.barcode ? ` · ${p.barcode}` : ''}{p.imported ? ' · from distributor' : ''}</Muted>
-                <Muted style={{ color: p.stock_qty <= 0 ? colors.danger : undefined, fontWeight: p.stock_qty <= 0 ? '600' : undefined }}>Stock {p.stock_qty}{p.is_active ? '' : ' · hidden'}{p.cost ? ` · cost ${inr(p.cost)}` : ''}</Muted>
+                {p.kind === 'service'
+                  ? <Muted>{`Service${p.is_active ? '' : ' · hidden'}${p.cost ? ` · cost ${inr(p.cost)}` : ''}`}</Muted>
+                  : <Muted style={{ color: p.stock_qty <= 0 ? colors.danger : undefined, fontWeight: p.stock_qty <= 0 ? '600' : undefined }}>Stock {p.stock_qty}{p.is_active ? '' : ' · hidden'}{p.cost ? ` · cost ${inr(p.cost)}` : ''}</Muted>}
               </View>
             </Row>
           </Card>

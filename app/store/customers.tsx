@@ -8,6 +8,7 @@ import { fieldErrors, useGet, useSend } from '../../src/lib/hooks';
 import { Alert } from '../../src/ui/alert';
 import { Body, Button, Card, Chip, Empty, ErrorBox, Field, H2, inr, Loading, Muted, Row, Screen } from '../../src/ui/kit';
 import { SearchBar } from '../../src/ui/SearchBar';
+import { IconAction, initials } from '../../src/ui/IconAction';
 
 const SOURCE: Record<string, string> = { qr: 'Joined by QR', online: 'Ordered online', counter: 'Billed at the counter', manual: 'Added by you' };
 const loginText = (phone: string, password: string) => `Your AAYME login\nMobile: ${phone}\nPassword: ${password}\nDownload the AAYME app and sign in. You can change the password later with "Forgot password".`;
@@ -38,16 +39,6 @@ function LoginBox({ c, onClose }: { c: any; onClose: () => void }) {
   );
 }
 
-/** Round icon button with a caption under it (Call, WhatsApp...), for actions on a contact. */
-function IconAction({ icon, label, color, onPress }: { icon: keyof typeof Ionicons.glyphMap; label: string; color: string; onPress: () => void }) {
-  return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => ({ flex: 1, alignItems: 'center', gap: 4, paddingVertical: 6, opacity: pressed ? 0.6 : 1 })}>
-      <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: color + '14', alignItems: 'center', justifyContent: 'center' }}><Ionicons name={icon} size={20} color={color} /></View>
-      <Text style={{ fontSize: 11.5, color: colors.text, fontWeight: '600' }} numberOfLines={1}>{label}</Text>
-    </Pressable>
-  );
-}
-const initials = (n: string) => n.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || '?';
 
 /** The store's customers: who joined by QR, who ordered, who was billed at the counter, and what each has spent. */
 export default function StoreCustomers() {

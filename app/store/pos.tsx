@@ -54,7 +54,7 @@ export default function Pos() {
       <Row style={{ flexWrap: 'nowrap' }}><View style={{ flex: 1.4 }}><Button title="Scan an item" onPress={() => setScan(true)} /></View><View style={{ flex: 1 }}><Button variant="ghost" title="Day book" onPress={() => router.push('/store/daybook')} /></View></Row>
       <SearchBar value={text} onChange={setText} placeholder="Or search by name (2+ letters)" />
       {text.trim().length >= 2 && (find.data?.products ?? []).map((p: any) => (
-        <Card key={p.id} onPress={() => { add(p); setText(''); }}><Row style={{ justifyContent: 'space-between' }}><Body style={{ flex: 1, fontWeight: '700' }}>{p.name}</Body><Body>{inr(p.price)}</Body></Row><Muted>Stock {p.stock_qty}</Muted></Card>
+        <Card key={p.id} onPress={() => { add(p); setText(''); }}><Row style={{ justifyContent: 'space-between' }}><Body style={{ flex: 1, fontWeight: '700' }}>{p.name}</Body><Body>{inr(p.price)}</Body></Row><Muted>{p.kind === 'service' ? 'Service' : `Stock ${p.stock_qty}`}</Muted></Card>
       ))}
 
       <H2>Items in this bill</H2>
@@ -65,7 +65,7 @@ export default function Pos() {
               <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}><Body style={{ flex: 1, fontWeight: '600' }}>{l.product.name}</Body><Body style={{ fontWeight: '800' }}>{inr(Number(l.product.price) * l.qty)}</Body></Row>
               <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
                 <Muted>{`${inr(l.product.price)} each`}</Muted>
-                <View style={{ width: 124 }}><Stepper qty={l.qty} onChange={(q) => setQty(l.product.id, Math.min(q, l.product.stock_qty))} /></View>
+                <View style={{ width: 124 }}><Stepper qty={l.qty} onChange={(q) => setQty(l.product.id, l.product.kind === 'service' ? q : Math.min(q, l.product.stock_qty))} /></View>
               </Row>
             </View>
           ))}

@@ -15,6 +15,11 @@ const GROUPS: [string, Tile[]][] = [
   ['Customers & money', [['people', 'Customers', '/store/customers'], ['book', 'Day book', '/store/daybook'], ['stats-chart', 'Reports', '/store/reports'], ['git-network', 'Network Income', '/store/network']]],
 ];
 
+/** Business Network tiles: a Sub Retailer sees its Main Retailer; any other shop can add Sub Retailers and run coins. */
+const networkGroup = (n: any): [string, Tile[]] => n?.role === 'sub'
+  ? ['Business network', [['ribbon', 'My Main Retailer', '/store/main-retailer']]]
+  : ['Business network', [['git-branch', 'Sub Retailers', '/store/subs'], ['medal', 'Coins & codes', '/store/coins']]];
+
 /** The retailer's online store: the business at a glance, and everything needed to run it. */
 export default function StoreHome() {
   const router = useRouter();
@@ -35,8 +40,10 @@ export default function StoreHome() {
         {!d.live && (
           <Card>
             <H2>Your store is not live yet</H2>
-            <Muted>Your online store starts once you have an active AAYME subscription. You can set everything up now. Ask your distributor to sell you a plan.</Muted>
-            <Button small title="My AAYME plan" onPress={() => router.push('/my-plan')} />
+            {d.network?.role === 'sub'
+              ? <Muted>{`Your store runs on the AAYME plan of ${d.network.parent.name}, and it is not active right now. Ask them to renew it.`}</Muted>
+              : <><Muted>Your online store starts once you have an active AAYME subscription. You can set everything up now. Ask your distributor to sell you a plan.</Muted>
+                <Button small title="My AAYME plan" onPress={() => router.push('/my-plan')} /></>}
           </Card>
         )}
         <Card style={{ backgroundColor: colors.navy, borderColor: colors.navy }}>
@@ -48,7 +55,14 @@ export default function StoreHome() {
         <Section title="Business Overview" />
         <Row style={{ alignItems: 'stretch', flexWrap: 'nowrap' }}>{stat('people', 'Total Customers', d.total_customers)}{stat('bag', 'New Orders', d.new_orders)}</Row>
         <Row style={{ alignItems: 'stretch', flexWrap: 'nowrap' }}>{stat('cash', 'Total Sales', inr(d.total_sales))}{stat('wallet', 'Earnings', inr(d.earnings))}</Row>
-        {GROUPS.map(([title, tiles]) => (
+        {d.network?.role === 'sub' && (
+          <Card onPress={() => router.push('/store/main-retailer')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: colors.cta + '14', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="ribbon" size={20} color={colors.cta} /></View>
+            <View style={{ flex: 1 }}><Text style={{ fontWeight: '700', color: colors.text }}>{`Sub Retailer of ${d.network.parent.name}`}</Text><Muted>Your coins, and their products to recommend</Muted></View>
+            <Ionicons name="chevron-forward" size={20} color={colors.muted} />
+          </Card>
+        )}
+        {[...GROUPS, networkGroup(d.network)].map(([title, tiles]) => (
           <View key={title} style={{ gap: 10 }}>
             <Section title={title} />
             <ActionGrid actions={tiles.map(([icon, label, path]) => ({ icon, label, onPress: () => router.push(path as any), badge: label === 'Orders' ? d.new_orders || undefined : undefined }))} />
